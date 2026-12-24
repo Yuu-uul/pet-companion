@@ -1,68 +1,50 @@
-/* 【新增】热量计算器样式 */
-.calculator-panel { margin-bottom: 20px; }
-.calc-body {
-  margin-top: 10px;
-  padding: 15px;
-  background: #f8f9fa;
-  border-radius: 12px;
-  border: 1px solid #eee;
-}
-.calc-row {
-  margin-bottom: 12px;
-  display: flex;
-  flex-direction: column;
-}
-.calc-row label {
-  font-size: 13px;
-  color: #636e72;
-  margin-bottom: 5px;
-}
-.calc-row input, .calc-row select {
-  padding: 8px 10px;
-  border: 1px solid #dfe6e9;
-  border-radius: 8px;
-  font-size: 14px;
-  outline: none;
-  background: #fff;
-}
-.calc-row input:focus, .calc-row select:focus {
-  border-color: #ff7675;
-}
-.primary-btn {
-  width: 100%;
-  padding: 10px;
-  background: #ff7675;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 5px;
-}
-.primary-btn:active { transform: scale(0.98); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f2f5; color: #333; padding: 20px; }
+.container { max-width: 400px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+h1 { text-align: center; font-size: 22px; margin-bottom: 20px; color: #2d3436; }
+h3 { font-size: 16px; margin-bottom: 10px; color: #2d3436; display: flex; justify-content: space-between; align-items: center;}
 
-/* 计算结果卡片 */
-.calc-result {
-  margin-top: 15px;
-  padding: 12px;
-  background: #fff0e8;
-  border-radius: 10px;
-  font-size: 14px;
-  line-height: 1.8;
-  color: #2d3436;
-}
-.calc-result .highlight {
-  font-weight: bold;
-  color: #e17055;
-}
-.calc-result .fat-loss-tip {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px dashed #ffb8a0;
-  font-weight: bold;
-}
-.calc-result .target {
-  color: #d63031;
-  font-size: 16px;
-}
+/* 宠物区 */
+.pet-stage { text-align: center; margin-bottom: 20px; position: relative; }
+.pet { font-size: 60px; display: inline-block; transition: transform 0.3s; }
+.pet.happy { animation: bounce 0.5s infinite alternate; }
+@keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+.bubble { margin-top: 10px; background: #e8f5e9; padding: 8px 12px; border-radius: 12px; font-size: 14px; color: #2e7d32; display: inline-block; }
+
+/* 状态面板 */
+.status-panel { margin-bottom: 20px; }
+.status-item { margin-bottom: 8px; font-size: 14px; display: flex; align-items: center; justify-content: space-between; }
+.status-item span { width: 60px; }
+progress { flex: 1; height: 8px; border-radius: 4px; appearance: none; }
+progress::-webkit-progress-bar { background: #eee; border-radius: 4px; }
+progress::-webkit-progress-value { background: #ff7675; border-radius: 4px; }
+
+/* 通用面板 */
+.food-panel, .diet-panel, .calculator-panel, .sync-panel { margin-bottom: 20px; padding: 15px; background: #fafafa; border-radius: 12px; border: 1px solid #eee; }
+input[type="file"] { width: 100%; margin-bottom: 10px; font-size: 14px; }
+button { width: 100%; padding: 10px; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; transition: 0.2s; }
+button:active { transform: scale(0.98); }
+#analyze-food-btn, .primary-btn { background: #ff7675; color: #fff; font-weight: bold; margin-top: 10px;}
+.secondary-btn { background: #f1f2f6; color: #2d3436; border: 1px solid #dfe6e9; }
+
+/* 饮食记录 */
+.diet-total { font-size: 14px; color: #e17055; }
+#diet-list { max-height: 150px; overflow-y: auto; }
+.diet-item { display: flex; justify-content: space-between; font-size: 14px; padding: 8px 0; border-bottom: 1px dashed #eee; }
+.empty-tip { font-size: 13px; color: #999; text-align: center; padding: 10px 0; }
+
+/* 计算器样式 */
+.calc-body { margin-top: 10px; }
+.calc-row { margin-bottom: 12px; display: flex; flex-direction: column; }
+.calc-row label { font-size: 13px; color: #636e72; margin-bottom: 5px; }
+.calc-row input, .calc-row select { padding: 8px 10px; border: 1px solid #dfe6e9; border-radius: 8px; font-size: 14px; outline: none; }
+.calc-row input:focus, .calc-row select:focus { border-color: #ff7675; }
+.calc-result { margin-top: 15px; padding: 12px; background: #fff0e8; border-radius: 10px; font-size: 14px; line-height: 1.8; }
+.calc-result .highlight { font-weight: bold; color: #e17055; }
+.calc-result .fat-loss-tip { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #ffb8a0; font-weight: bold; }
+.calc-result .target { color: #d63031; font-size: 16px; }
+
+/* 同步按钮组 */
+.sync-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sync-panel h3 { grid-column: span 2; margin-bottom: 5px; }
+.sync-panel button { background: #74b9ff; color: #fff; }
