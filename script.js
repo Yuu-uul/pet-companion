@@ -3,7 +3,7 @@ const petState = {
   hunger: 70,
   mood: 80,
   energy: 60,
-  mode: 'idle' // idle / eating / sleeping
+  mode: 'idle' // idle / eating / sleeping / happy
 };
 
 const petEl = document.getElementById('pet');
@@ -28,7 +28,6 @@ function updateUI() {
   hungerBar.value = petState.hunger;
   moodBar.value = petState.mood;
   energyBar.value = petState.energy;
-
   petEl.className = 'pet ' + petState.mode;
 }
 
@@ -38,23 +37,23 @@ const actions = {
     petState.mode = 'eating';
     petState.hunger = Math.min(100, petState.hunger + 20);
     petState.mood = Math.min(100, petState.mood + 5);
-    bubbleEl.textContent = '我也一起吃，好香！';
+    bubbleEl.textContent = '哇，我也一起吃！好香~';
   },
   sleep: () => {
     petState.mode = 'sleeping';
     petState.energy = Math.min(100, petState.energy + 30);
-    bubbleEl.textContent = '晚安，一起休息~';
+    bubbleEl.textContent = '晚安，蜷成一团陪你睡~';
   },
   study: () => {
     petState.mode = 'idle';
     petState.mood = Math.min(100, petState.mood + 3);
-    bubbleEl.textContent = '加油学习，我陪着你！';
+    bubbleEl.textContent = '加油呀，我趴在这儿陪你！';
   },
   exercise: () => {
     petState.mode = 'happy';
     petState.energy = Math.max(0, petState.energy - 10);
     petState.mood = Math.min(100, petState.mood + 10);
-    bubbleEl.textContent = '运动好棒，我也要动起来！';
+    bubbleEl.textContent = '跑起来！我尾巴都摇起来了！';
   }
 };
 
@@ -73,6 +72,17 @@ document.querySelectorAll('.sync-panel button').forEach(btn => {
   });
 });
 
+// 点击宠物互动
+petEl.addEventListener('click', () => {
+  petState.mood = Math.min(100, petState.mood + 2);
+  bubbleEl.textContent = '嘿嘿，被你摸到啦~';
+  saveState();
+  updateUI();
+  setTimeout(() => {
+    bubbleEl.textContent = '我在这儿陪着你~';
+  }, 2000);
+});
+
 // 状态自然衰减（模拟真实宠物）
 setInterval(() => {
   petState.hunger = Math.max(0, petState.hunger - 1);
@@ -81,7 +91,7 @@ setInterval(() => {
   updateUI();
 }, 10000);
 
-// 定位 + 天气温度（用免费天气API，需要注册拿key，这里演示结构）
+// 定位 + 天气温度
 function getEnvInfo() {
   const locText = document.getElementById('location-text');
   const tempText = document.getElementById('temp-text');
