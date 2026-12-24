@@ -32,25 +32,24 @@
       </div>
     </div>
 
-    <!-- 食物拍照/上传功能 -->
+    <!-- 食物拍照/上传 -->
     <div class="food-panel">
       <h3>🍽️ 拍照/上传食物</h3>
       <input type="file" id="food-image-input" accept="image/*" capture="environment">
       <button id="analyze-food-btn">让宠物吃这张食物</button>
 
       <div class="food-preview-box">
-        <img id="food-preview" alt="食物预览图" hidden>
+        <img id="food-preview" alt="食物预览图">
         <p id="food-result">还没有选择食物图片</p>
       </div>
 
-      <!-- 识别结果卡片 -->
       <div id="recognition-card" class="recognition-card" hidden>
         <div class="recognition-head">
           <span>识别结果</span>
           <span id="total-calorie-chip" class="total-chip">0 kcal</span>
         </div>
         <div id="food-items-list"></div>
-        <p class="recognition-note">* 热量数据为AI估算，仅供参考。</p>
+        <p class="recognition-note">* 热量数据为估算，仅供参考，实际摄入请以称重为准。</p>
       </div>
     </div>
 
@@ -62,7 +61,7 @@
       </div>
     </div>
 
-    <!-- 热量计算器面板 -->
+    <!-- 热量计算器 -->
     <div class="calculator-panel">
       <button id="toggle-calc-btn" class="secondary-btn">🧮 计算我的减脂热量目标</button>
       <div id="calc-body" class="calc-body" hidden>
@@ -95,8 +94,7 @@
           </select>
         </div>
         <button id="calc-btn" class="primary-btn">开始计算</button>
-        
-        <!-- 计算结果展示 -->
+
         <div id="calc-result" class="calc-result" hidden>
           <p>你的基础代谢 (BMR): <span id="res-bmr" class="highlight">0</span> kcal</p>
           <p>每日总消耗 (TDEE): <span id="res-tdee" class="highlight">0</span> kcal</p>
@@ -112,6 +110,13 @@
       <button data-action="sleep">😴 我要睡觉</button>
       <button data-action="study">📖 我在学习</button>
       <button data-action="exercise">🏃 我在运动</button>
+    </div>
+
+    <!-- 环境信息 -->
+    <div class="env-panel">
+      <h3>你的环境</h3>
+      <p>📍 位置：<span id="location-text">获取中...</span></p>
+      <p>🌡️ 温度：<span id="temp-text">获取中...</span></p>
     </div>
 
   </div>
