@@ -481,6 +481,117 @@ progress { flex: 1; height: 10px; }
 .ring-num { font-size: 10px; color: #b2bec3; }
 .rings-tip { grid-column: 1 / -1; font-size: 10px; color: #b2bec3; line-height: 1.5; margin-top: 2px; }
 
+/* ===== 成长系统：SVG 宠物 / 等级 / 经验 / 连续陪伴 / 物种选择 ===== */
+.pet {
+  width: 132px;
+  height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 80px;
+}
+.pet .pet-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.pet.sleeping { filter: brightness(0.95) saturate(0.9); }
+
+.growth-panel {
+  background: #fff8ef;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+.growth-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.stage-tag { background: #ffeaa7; color: #8a5a2b; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+.level-tag { background: #ffe0d0; color: #c0541f; font-size: 12px; font-weight: bold; padding: 2px 9px; border-radius: 999px; }
+.streak-tag { margin-left: auto; font-size: 11px; color: #e17055; }
+.xp-bar { height: 8px; background: #f3e6da; border-radius: 999px; overflow: hidden; }
+.xp-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #ffb347, #ff7675);
+  border-radius: 999px;
+  transition: width .4s ease;
+}
+.xp-text { font-size: 10px; color: #b2bec3; text-align: right; margin: 3px 2px 8px; }
+.species-row { display: flex; gap: 5px; flex-wrap: wrap; }
+.species-chip {
+  flex: 1;
+  min-width: 58px;
+  border: 1px solid #f5e3d4;
+  background: #fff;
+  border-radius: 10px;
+  padding: 5px 2px;
+  font-size: 12px;
+  cursor: pointer;
+  color: #8a6a55;
+}
+.species-chip.active { border-color: #ff7675; background: #fff0ea; color: #e17055; font-weight: bold; }
+.species-chip:active { transform: scale(.97); }
+
+/* ===== 每日小任务 ===== */
+.tasks-panel { margin-bottom: 16px; }
+.task-progress { font-size: 12px; color: #999; font-weight: normal; margin-left: 6px; }
+.task-progress.all-done { color: #00b894; font-weight: bold; }
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #f4ebe4;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  background: #fffdfb;
+}
+.task-item.done { background: #f2fbf6; border-color: #c8efe0; }
+.task-icon { font-size: 20px; width: 26px; text-align: center; flex: none; }
+.task-main { flex: 1; min-width: 0; }
+.task-title { font-size: 13px; color: #2d3436; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.task-title b { color: #e17055; font-size: 10px; background: #fff1e6; padding: 1px 5px; border-radius: 6px; }
+.task-desc { font-size: 11px; color: #b2bec3; margin-top: 2px; line-height: 1.4; }
+.task-bar { height: 5px; background: #f3e6da; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+.task-bar i { display: block; height: 100%; background: #74b9ff; transition: width .3s; }
+.task-item.done .task-bar i { background: #00b894; }
+.task-btn {
+  flex: none;
+  border: none;
+  background: #ffeaa7;
+  color: #8a5a2b;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.task-btn:disabled { background: #f1f2f6; color: #b2bec3; cursor: default; }
+.task-btn:active:not(:disabled) { transform: scale(.96); }
+
+/* ===== AI 寄语 ===== */
+.ai-line-panel { margin-bottom: 16px; }
+.ai-line {
+  background: #fff8ef;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #4a3b32;
+  margin-bottom: 4px;
+}
+.ai-line-meta { font-size: 10px; color: #b2bec3; margin: 0 2px 8px; min-height: 12px; }
+.ai-line-panel .secondary-btn { margin-bottom: 0; }
+
+/* 聊天等待态 */
+.msg.typing .text { color: #b2bec3; letter-spacing: 1px; }
+
+/* 设置里的开关行 */
+.settings-body .check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #636e72;
+  margin: 10px 0 0;
+}
+.settings-body .check-row input { flex: none; width: auto; }
+
   </style>
 </head>
 <body>
@@ -491,6 +602,24 @@ progress { flex: 1; height: 10px; }
     <div class="pet-stage">
       <div id="pet" class="pet idle">🦊</div>
       <div id="pet-bubble" class="bubble">我在这儿陪着你~</div>
+    </div>
+
+    <!-- 成长面板：等级 / 称号 / 经验 / 连续陪伴 / 伙伴种类 -->
+    <div class="growth-panel">
+      <div class="growth-head">
+        <span id="growth-stage" class="stage-tag">幼崽期</span>
+        <span id="growth-level" class="level-tag">Lv.1 新手饲养员</span>
+        <span id="growth-streak" class="streak-tag">🌱 今天开始陪伴</span>
+      </div>
+      <div class="xp-bar" title="经验值"><i id="xp-fill" style="width:0%"></i></div>
+      <p id="xp-text" class="xp-text">0 / 60 XP</p>
+      <div class="species-row" id="species-row">
+        <button class="species-chip active" type="button" data-species="fox">🦊 狐狸</button>
+        <button class="species-chip" type="button" data-species="cat">🐱 猫咪</button>
+        <button class="species-chip" type="button" data-species="dog">🐶 狗狗</button>
+        <button class="species-chip" type="button" data-species="rabbit">🐰 兔子</button>
+        <button class="species-chip" type="button" data-species="panda">🐼 熊猫</button>
+      </div>
     </div>
 
     <!-- 状态面板 -->
@@ -564,6 +693,12 @@ progress { flex: 1; height: 10px; }
       </div>
     </div>
 
+    <!-- 每日小任务 -->
+    <div class="tasks-panel">
+      <h3>🎯 今日小任务 <span id="task-progress" class="task-progress">0/3</span></h3>
+      <div id="task-list"></div>
+    </div>
+
     <!-- 热量计算器 -->
     <div class="calculator-panel">
       <button id="toggle-calc-btn" class="secondary-btn">🧮 计算我的减脂热量目标</button>
@@ -630,6 +765,14 @@ progress { flex: 1; height: 10px; }
       <p id="voice-status" class="voice-status"></p>
     </div>
 
+    <!-- AI 今日寄语 -->
+    <div class="ai-line-panel">
+      <h3>✨ 小狐狸的今日寄语</h3>
+      <p id="ai-line" class="ai-line">点一下按钮，我会结合你今天的饮食、任务和天气说句话~</p>
+      <p id="ai-line-meta" class="ai-line-meta"></p>
+      <button id="ai-line-btn" class="secondary-btn" type="button">✨ 帮我写一句</button>
+    </div>
+
     <!-- 同步操作区 -->
     <div class="sync-panel">
       <h3>同步你的状态</h3>
@@ -676,6 +819,9 @@ progress { flex: 1; height: 10px; }
         <input type="url" id="proxy-url" placeholder="https://your-worker.your-subdomain.workers.dev">
         <label>模型名（可选，默认 qwen3-vl-plus）</label>
         <input type="text" id="model-name" placeholder="qwen3-vl-plus">
+        <label>文本模型（可选，默认 qwen-plus，用于台词与聊天）</label>
+        <input type="text" id="text-model" placeholder="qwen-plus">
+        <label class="check-row"><input type="checkbox" id="ai-chat-enable" checked> 聊天使用大模型（关闭则用本地规则回复）</label>
         <label>本地直连 API Key（仅自己调试用，切勿提交到公开仓库）</label>
         <input type="password" id="direct-key" placeholder="sk-...">
         <p id="settings-status" class="hint-text"></p>
@@ -859,7 +1005,7 @@ window.FOOD_DB = [
   </script>
   <script>
 // ===================== 基础状态 =====================
-const petState = { hunger: 70, mood: 80, energy: 60, mode: 'idle', lastDecay: Date.now() };
+const petState = { hunger: 70, mood: 80, energy: 60, mode: 'idle', lastDecay: Date.now(), xp: 0, species: 'fox', streak: 0, lastActiveDate: '' };
 let dietRecords = [];
 let draftItems = [];   // 待确认清单：识别/食物库/手动录入的条目，可编辑后再记账
 let draftNote = '';
@@ -886,7 +1032,14 @@ let selectedFoodImage = null;
 // ===================== 本地存储 =====================
 function loadState() {
   const savedPet = localStorage.getItem('petState');
-  if (savedPet) Object.assign(petState, JSON.parse(savedPet));
+  if (savedPet) {
+    try { Object.assign(petState, JSON.parse(savedPet)); } catch (e) {}
+  }
+  // 老存档没有成长字段时补齐默认值
+  if (typeof petState.xp !== 'number' || !Number.isFinite(petState.xp)) petState.xp = 0;
+  if (!SPECIES[petState.species]) petState.species = 'fox';
+  if (typeof petState.streak !== 'number') petState.streak = 0;
+  if (typeof petState.lastActiveDate !== 'string') petState.lastActiveDate = '';
 
   const savedDiet = localStorage.getItem('dietRecords');
   if (savedDiet) {
@@ -894,7 +1047,9 @@ function loadState() {
     const today = new Date().toDateString();
     dietRecords = data.filter(r => r.date === today).map(r => Object.assign({}, r, normalizeItem(r)));
   }
+  refreshStreakOnLoad();
   renderDiet();
+  renderTasks();
   updateUI();
 }
 
@@ -909,6 +1064,8 @@ function updateUI() {
   moodBar.value = petState.mood;
   energyBar.value = petState.energy;
   petEl.className = 'pet ' + petState.mode;
+  renderPet();
+  renderGrowth();
 }
 
 function escapeHtml(s) {
@@ -1311,6 +1468,10 @@ function confirmDraft() {
   saveFavorites(items);
   petEatFeedback(total, names);
 
+  touchDailyActivity();
+  addXp(12);
+  if (!loadTasks().meal) completeTask('meal');
+
   foodResult.innerHTML = '✅ 已记入今日饮食：<b>' + escapeHtml(names) + '</b>，共 <b>' + total + ' kcal</b>';
   draftItems = [];
   draftNote = '';
@@ -1659,6 +1820,394 @@ calcBtn.addEventListener('click', () => {
   petEl.classList.add('happy');
 });
 
+// ===================== 成长系统：经验 / 等级 / 称号 / 形态 / 连续陪伴 =====================
+const SPECIES = {
+  fox:    { name: '小狐狸', emoji: '🦊', body: '#F4943E', belly: '#FFF6EA', earIn: '#FFD5A8', nose: '#4A3426', earType: 'point', tail: 'fluffy' },
+  cat:    { name: '小猫咪', emoji: '🐱', body: '#B7BEC6', belly: '#F5F3F0', earIn: '#F4B6C2', nose: '#E58A9E', earType: 'point', tail: 'thin', whiskers: true, stripes: true },
+  dog:    { name: '小狗狗', emoji: '🐶', body: '#C98B55', belly: '#F8E9D6', earIn: '#E6C09A', nose: '#3E2C20', earType: 'drop', tail: 'short' },
+  rabbit: { name: '小兔子', emoji: '🐰', body: '#F7E9EE', belly: '#FFFFFF', earIn: '#F8C4D3', nose: '#E789A0', earType: 'long', tail: 'puff', whiskers: true },
+  panda:  { name: '小熊猫', emoji: '🐼', body: '#F7F7FA', belly: '#FFFFFF', earIn: '#3F3F46', nose: '#2F2F35', earType: 'round', tail: 'puff', panda: true }
+};
+const PET_STAGE_NAMES = ['幼崽期', '少年期', '成年期'];
+const LEVEL_TITLES = [
+  '新手饲养员', '见习饲养员', '投喂小能手', '陪伴小暖炉', '贴心铲屎官',
+  '御用营养师', '元气守护者', '金牌饲养官', '御膳房主厨', '御膳总管'
+];
+const LEVEL_XP = [0, 60, 150, 280, 450, 660, 910, 1200, 1530, 1900];
+
+function levelForXp(xp) {
+  const v = Number(xp) || 0;
+  let lv = 1;
+  for (let i = 0; i < LEVEL_XP.length; i++) {
+    if (v >= LEVEL_XP[i]) lv = i + 1;
+  }
+  return lv;
+}
+
+function xpProgress(xp) {
+  const level = levelForXp(xp);
+  const current = LEVEL_XP[level - 1];
+  const next = level >= LEVEL_XP.length ? null : LEVEL_XP[level];
+  const inLevel = Math.max(0, xp - current);
+  const need = next === null ? 0 : next - current;
+  return {
+    level,
+    title: LEVEL_TITLES[level - 1],
+    current: xp,
+    curBase: current,
+    next,
+    inLevel,
+    need,
+    percent: next === null ? 100 : Math.max(0, Math.min(100, Math.round(inLevel / need * 100)))
+  };
+}
+
+function stageForLevel(level) {
+  return level <= 3 ? 0 : level <= 6 ? 1 : 2;
+}
+
+function todayStr(ts) {
+  const d = ts === undefined ? new Date() : new Date(ts);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function ensureDayTasks(tasks, today) {
+  if (!tasks || tasks.date !== today) return { date: today, water: 0, meal: false, sleep: false, interact: 0 };
+  return {
+    date: today,
+    water: Math.min(8, Math.max(0, Number(tasks.water) || 0)),
+    meal: tasks.meal === true,
+    sleep: tasks.sleep === true,
+    interact: Math.max(0, Number(tasks.interact) || 0)
+  };
+}
+
+// 宠物造型：SVG 手绘，按 物种 × 阶段 × 表情 参数化
+function petSvg(speciesKey, stage, mood) {
+  const sp = SPECIES[speciesKey] || SPECIES.fox;
+  const st = Math.max(0, Math.min(2, Number(stage) || 0));
+  const s = [0.9, 1.0, 1.07][st];
+  const ink = '#3E2C20';
+  const body = sp.body, belly = sp.belly;
+
+  let tail = '';
+  if (sp.tail === 'fluffy') {
+    tail = `<path d="M82 94 C100 98 112 84 106 68 C102 57 88 56 83 65 C94 70 96 82 86 88 C84 90 82 91 80 91 Z" fill="${body}"/>` +
+           `<path d="M106 68 C102 57 88 56 83 65 C88 66 93 69 96 73 C99 77 100 82 99 87 C103 82 107 75 106 68 Z" fill="${belly}"/>`;
+  } else if (sp.tail === 'thin') {
+    tail = `<path d="M80 96 C99 97 105 84 99 70" fill="none" stroke="${body}" stroke-width="7.5" stroke-linecap="round"/>`;
+  } else if (sp.tail === 'short') {
+    tail = `<path d="M80 94 C95 95 101 86 96 77" fill="none" stroke="${body}" stroke-width="9" stroke-linecap="round"/>`;
+  } else {
+    tail = `<circle cx="88" cy="97" r="9" fill="${sp.panda ? '#3F3F46' : belly}"/>`;
+  }
+
+  let ears = '';
+  if (sp.earType === 'point') {
+    ears = `<path d="M33 44 L35 14 L58 31 Z" fill="${body}"/><path d="M72 31 L95 14 L97 44 Z" fill="${body}"/>` +
+           `<path d="M37.5 39 L39 22 L51 31 Z" fill="${sp.earIn}"/><path d="M79 31 L91 22 L92.5 39 Z" fill="${sp.earIn}"/>`;
+  } else if (sp.earType === 'drop') {
+    ears = `<ellipse cx="31" cy="54" rx="8" ry="16" fill="${body}" transform="rotate(14 31 54)"/>` +
+           `<ellipse cx="89" cy="54" rx="8" ry="16" fill="${body}" transform="rotate(-14 89 54)"/>`;
+  } else if (sp.earType === 'long') {
+    ears = `<ellipse cx="45" cy="21" rx="7.5" ry="19" fill="${body}" transform="rotate(-9 45 21)"/>` +
+           `<ellipse cx="75" cy="21" rx="7.5" ry="19" fill="${body}" transform="rotate(9 75 21)"/>` +
+           `<ellipse cx="45" cy="22" rx="3.6" ry="12" fill="${sp.earIn}" transform="rotate(-9 45 22)"/>` +
+           `<ellipse cx="75" cy="22" rx="3.6" ry="12" fill="${sp.earIn}" transform="rotate(9 75 22)"/>`;
+  } else {
+    ears = `<circle cx="37" cy="31" r="10.5" fill="${sp.earIn}"/><circle cx="83" cy="31" r="10.5" fill="${sp.earIn}"/>`;
+  }
+
+  let eyes = '';
+  let mouth = `<path d="M52.5 66 Q58 71 63.5 66" fill="none" stroke="${sp.nose}" stroke-width="1.8" stroke-linecap="round"/>`;
+  if (mood === 'happy') {
+    eyes = `<path d="M42 56 q4.6 -7 9.2 0" fill="none" stroke="${ink}" stroke-width="3.1" stroke-linecap="round"/>` +
+           `<path d="M65 56 q4.6 -7 9.2 0" fill="none" stroke="${ink}" stroke-width="3.1" stroke-linecap="round"/>`;
+    mouth = `<path d="M51.5 64.5 q6.5 9 13 0 z" fill="#E8736F" stroke="${sp.nose}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  } else if (mood === 'sleepy') {
+    eyes = `<path d="M42.4 54.5 q4.6 4.6 9.2 0" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>` +
+           `<path d="M65 54.5 q4.6 4.6 9.2 0" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>`;
+    mouth = `<path d="M54.5 67 q3.5 3 7 0" fill="none" stroke="${sp.nose}" stroke-width="1.8" stroke-linecap="round"/>`;
+  } else if (mood === 'hungry') {
+    eyes = `<circle cx="46.5" cy="54.5" r="3.5" fill="${ink}"/><circle cx="69.5" cy="54.5" r="3.5" fill="${ink}"/>` +
+           `<circle cx="45.4" cy="53.3" r="1.1" fill="#fff"/><circle cx="68.4" cy="53.3" r="1.1" fill="#fff"/>` +
+           `<path d="M41 45.5 l9.5 2.4" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>` +
+           `<path d="M75 45.5 l-9.5 2.4" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`;
+    mouth = `<ellipse cx="58" cy="68" rx="3" ry="2.6" fill="none" stroke="${sp.nose}" stroke-width="1.8"/>`;
+  } else {
+    eyes = `<circle cx="46.5" cy="54.5" r="3.4" fill="${ink}"/><circle cx="69.5" cy="54.5" r="3.4" fill="${ink}"/>` +
+           `<circle cx="45.4" cy="53.3" r="1.15" fill="#fff"/><circle cx="68.4" cy="53.3" r="1.15" fill="#fff"/>`;
+  }
+
+  const pandaPatch = sp.panda
+    ? `<ellipse cx="46" cy="55" rx="8.4" ry="9.8" fill="#3F3F46" transform="rotate(-14 46 55)"/>` +
+      `<ellipse cx="70" cy="55" rx="8.4" ry="9.8" fill="#3F3F46" transform="rotate(14 70 55)"/>`
+    : '';
+  const stripes = sp.stripes
+    ? `<path d="M53 36 l2 4 M58 34 l0 5 M63 36 l-2 4" stroke="#8D969F" stroke-width="2" stroke-linecap="round" fill="none"/>`
+    : '';
+  const whiskers = sp.whiskers
+    ? `<path d="M34 63 l-9 -2.4 M34 67 l-9 1.6 M82 63 l9 -2.4 M82 67 l9 1.6" stroke="${sp.nose}" stroke-width="1.3" stroke-linecap="round" opacity=".45"/>`
+    : '';
+  const bib = st === 0
+    ? `<path d="M44 79 Q58 91 72 79 L74 89 Q58 99 42 89 Z" fill="#FFD6E0"/><circle cx="58" cy="87" r="2.4" fill="#FFFFFF" opacity=".85"/>` +
+      `<path d="M57 29 q2 -8 9 -7" fill="none" stroke="${body}" stroke-width="4" stroke-linecap="round"/>`
+    : '';
+  const scarf = st === 2
+    ? `<path d="M35 76 Q58 91 81 76 L85 84 Q58 101 31 84 Z" fill="#E17055"/>` +
+      `<path d="M67 88 l7 17 l8 -3 l-7 -16 z" fill="#D65B44"/>`
+    : '';
+
+  return `<svg class="pet-svg" viewBox="0 0 120 120" role="img" aria-label="${sp.name}">` +
+    `<g transform="translate(60 86) scale(${s}) translate(-60 -86)">` +
+      tail +
+      `<ellipse cx="58" cy="90" rx="24" ry="20" fill="${body}"/>` +
+      `<ellipse cx="58" cy="96" rx="14" ry="12" fill="${belly}"/>` +
+      `<ellipse cx="46" cy="110" rx="8" ry="4.2" fill="${belly}"/>` +
+      `<ellipse cx="71" cy="110" rx="8" ry="4.2" fill="${belly}"/>` +
+      ears +
+      `<circle cx="58" cy="56" r="${st === 0 ? 27 : 26}" fill="${body}"/>` +
+      (sp.panda ? '' : `<ellipse cx="58" cy="65" rx="15.5" ry="11" fill="${belly}"/>`) +
+      pandaPatch + stripes +
+      `<ellipse cx="40" cy="62.5" rx="4.6" ry="2.9" fill="#FFB3A7" opacity=".8"/>` +
+      `<ellipse cx="76" cy="62.5" rx="4.6" ry="2.9" fill="#FFB3A7" opacity=".8"/>` +
+      eyes +
+      `<ellipse cx="58" cy="61.5" rx="3.2" ry="2.3" fill="${sp.nose}"/>` +
+      mouth + whiskers + bib + scarf +
+    `</g>` +
+  `</svg>`;
+}
+
+function moodForState(state) {
+  if (state.mode === 'sleeping') return 'sleepy';
+  if (state.hunger < 35) return 'hungry';
+  if (state.mood >= 75 || state.mode === 'happy' || state.mode === 'eating') return 'happy';
+  return 'normal';
+}
+
+let petSig = '';
+function renderPet() {
+  if (!petEl) return;
+  const stage = stageForLevel(levelForXp(petState.xp || 0));
+  const mood = moodForState(petState);
+  const sig = (petState.species || 'fox') + '|' + stage + '|' + mood;
+  if (sig === petSig) return;
+  petSig = sig;
+  petEl.innerHTML = petSvg(petState.species || 'fox', stage, mood);
+}
+
+function renderGrowth() {
+  const lvEl = document.getElementById('growth-level');
+  if (!lvEl) return;
+  const p = xpProgress(petState.xp || 0);
+  document.getElementById('growth-stage').textContent = PET_STAGE_NAMES[stageForLevel(p.level)];
+  lvEl.textContent = 'Lv.' + p.level + ' ' + p.title;
+  const streakEl = document.getElementById('growth-streak');
+  streakEl.textContent = petState.streak > 0 ? '🔥 连续陪伴 ' + petState.streak + ' 天' : '🌱 今天开始陪伴';
+  document.getElementById('xp-fill').style.width = p.percent + '%';
+  document.getElementById('xp-text').textContent = p.next === null
+    ? '已满级 · 累计 ' + (petState.xp || 0) + ' XP'
+    : '本级 ' + p.inLevel + ' / ' + p.need + ' XP · 累计 ' + (petState.xp || 0);
+  document.querySelectorAll('#species-row .species-chip').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.species === petState.species);
+  });
+}
+
+function refreshStreakOnLoad() {
+  const today = todayStr();
+  const yest = todayStr(Date.now() - 86400000);
+  if (petState.lastActiveDate === today || petState.lastActiveDate === yest) return;
+  if (petState.lastActiveDate) petState.streak = 0;
+}
+
+function touchDailyActivity() {
+  const today = todayStr();
+  if (petState.lastActiveDate === today) return false;
+  const yest = todayStr(Date.now() - 86400000);
+  petState.streak = petState.lastActiveDate === yest ? Math.max(1, petState.streak || 1) + 1 : 1;
+  petState.lastActiveDate = today;
+  addXp(5 + Math.min(20, (petState.streak - 1) * 5));
+  if (petState.streak > 1) bubbleEl.textContent = '今天也见面啦，连续陪伴 ' + petState.streak + ' 天~';
+  return true;
+}
+
+function addXp(amount) {
+  const before = levelForXp(petState.xp || 0);
+  petState.xp = Math.max(0, Math.round((petState.xp || 0) + amount));
+  const after = levelForXp(petState.xp);
+  saveState();
+  if (after > before) onLevelUp(before, after);
+  renderGrowth();
+  return after > before;
+}
+
+function onLevelUp(from, to) {
+  const title = LEVEL_TITLES[to - 1];
+  const grew = stageForLevel(to) > stageForLevel(from);
+  bubbleEl.textContent = '🎉 升级啦！Lv.' + to + '「' + title + '」' + (grew ? ' 我长大了一圈，快看看新造型！' : '');
+  petEl.classList.remove('happy');
+  void petEl.offsetWidth;
+  petEl.classList.add('happy');
+  petSpeak('升级啦，我现在是' + title);
+}
+
+// 每日小任务：喝水 8 杯 / 记一餐 / 23 点前睡觉
+const TASKS_KEY = 'petDailyTasks';
+const TASK_LINES = {
+  water: '8 杯水达成！今天也把自己照顾得很好~',
+  meal: '今天有好好吃饭，我也有认真记着哦~',
+  sleep: '23 点前睡觉打卡成功，晚安好梦~'
+};
+
+function loadTasks() {
+  try { return ensureDayTasks(JSON.parse(localStorage.getItem(TASKS_KEY) || 'null'), todayStr()); }
+  catch (e) { return ensureDayTasks(null, todayStr()); }
+}
+function saveTasks(t) {
+  try { localStorage.setItem(TASKS_KEY, JSON.stringify(t)); } catch (e) {}
+}
+
+function gainInteractXp(n) {
+  const t = loadTasks();
+  const room = Math.max(0, 30 - (t.interact || 0));
+  const got = Math.min(n, room);
+  if (got > 0) {
+    t.interact = (t.interact || 0) + got;
+    saveTasks(t);
+    addXp(got);
+  }
+  return got;
+}
+
+function completeTask(key) {
+  const t = loadTasks();
+  if (key === 'water') {
+    // 喝水任务以「杯数达到 8」为准，不额外写入布尔标记，避免覆盖杯数
+    if ((t.water || 0) < 8) return;
+  } else {
+    if (t[key] === true) return;
+    t[key] = true;
+    saveTasks(t);
+  }
+  addXp(key === 'sleep' ? 20 : 15);
+  const line = TASK_LINES[key] || '任务完成！';
+  bubbleEl.textContent = line;
+  petSpeak(line);
+  renderTasks();
+  updateUI();
+}
+
+function addWater() {
+  const t = loadTasks();
+  if (t.water >= 8) return;
+  touchDailyActivity();
+  t.water += 1;
+  saveTasks(t);
+  addXp(2);
+  if (t.water >= 8) {
+    completeTask('water');
+  } else {
+    bubbleEl.textContent = t.water === 4 ? '已经喝到一半啦，继续~' : '咕嘟咕嘟，今天第 ' + t.water + ' 杯水~';
+    renderTasks();
+    updateUI();
+  }
+}
+
+function trySleepTask() {
+  if (new Date().getHours() >= 23) {
+    bubbleEl.textContent = '已经过 23 点啦，今天不算早睡，明天记得早点来打卡哦~';
+    renderTasks();
+    return;
+  }
+  petState.mode = 'sleeping';
+  petState.energy = Math.min(100, petState.energy + 20);
+  completeTask('sleep');
+  saveState();
+  updateUI();
+  setTimeout(() => { petState.mode = 'idle'; updateUI(); }, 3000);
+}
+
+function openMealTask() {
+  const panel = document.getElementById('manual-food-panel');
+  if (panel) panel.hidden = false;
+  const foodPanel = document.querySelector('.food-panel');
+  if (foodPanel && foodPanel.scrollIntoView) foodPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  bubbleEl.textContent = '去记一餐吧，记完这格就打勾啦~';
+}
+
+function renderTasks() {
+  const box = document.getElementById('task-list');
+  if (!box) return;
+  const t = loadTasks();
+  const hour = new Date().getHours();
+  const waterDone = t.water >= 8;
+  const rows = [
+    {
+      key: 'water', icon: '💧', title: '喝满 8 杯水', xp: 15, done: waterDone,
+      desc: waterDone ? '今天的水分达标啦，水润润的~' : '今天已喝 ' + t.water + ' / 8 杯',
+      btn: waterDone ? '已完成' : '+1 杯', disabled: waterDone,
+      pct: Math.min(100, Math.round(t.water / 8 * 100))
+    },
+    {
+      key: 'meal', icon: '🍚', title: '晚饭前记一餐', xp: 15, done: t.meal,
+      desc: t.meal ? '今天已经记过一餐啦' : '记一笔饮食就算完成（晚饭前更好）',
+      btn: t.meal ? '已完成' : '去记一餐', disabled: t.meal,
+      pct: t.meal ? 100 : 0
+    },
+    {
+      key: 'sleep', icon: '🌙', title: '23 点前睡觉', xp: 20, done: t.sleep,
+      desc: t.sleep ? '早睡达成，好习惯会变好看的~' : (hour >= 23 ? '已经过 23 点啦，现在睡算熬夜，明天早点打卡' : '在 23 点前点一下打卡'),
+      btn: t.sleep ? '已完成' : '我要睡啦', disabled: t.sleep,
+      pct: t.sleep ? 100 : 0
+    }
+  ];
+  box.innerHTML = rows.map(r =>
+    `<div class="task-item${r.done ? ' done' : ''}">
+      <span class="task-icon">${r.done ? '✅' : r.icon}</span>
+      <div class="task-main">
+        <div class="task-title">${r.title} <b>+${r.xp} XP</b></div>
+        <div class="task-desc">${r.desc}</div>
+        ${r.key === 'water' ? '<div class="task-bar"><i style="width:' + r.pct + '%"></i></div>' : ''}
+      </div>
+      <button class="task-btn" data-task="${r.key}"${r.disabled ? ' disabled' : ''}>${r.btn}</button>
+    </div>`
+  ).join('');
+  const doneCount = [waterDone, t.meal, t.sleep].filter(Boolean).length;
+  const prog = document.getElementById('task-progress');
+  if (prog) {
+    prog.textContent = doneCount + '/3';
+    prog.classList.toggle('all-done', doneCount === 3);
+  }
+  box.querySelectorAll('.task-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.task;
+      if (key === 'water') addWater();
+      else if (key === 'meal') openMealTask();
+      else if (key === 'sleep') trySleepTask();
+    });
+  });
+}
+
+// 选择伙伴种类（狐狸 / 猫 / 狗 / 兔 / 熊猫）
+(function bindSpeciesChips() {
+  const row = document.getElementById('species-row');
+  if (!row) return;
+  row.addEventListener('click', e => {
+    const btn = e.target.closest('.species-chip');
+    if (!btn) return;
+    const key = btn.dataset.species;
+    if (!SPECIES[key] || petState.species === key) return;
+    petState.species = key;
+    saveState();
+    updateUI();
+    petEl.classList.remove('happy');
+    void petEl.offsetWidth;
+    petEl.classList.add('happy');
+    bubbleEl.textContent = '换好新造型啦，我是' + SPECIES[key].name + '~';
+    document.querySelectorAll('.pet-msg .avatar').forEach(a => { a.textContent = SPECIES[key].emoji; });
+  });
+})();
+
 // ===================== 同步按钮 =====================
 const actions = {
   eat: () => {
@@ -1687,7 +2236,11 @@ const actions = {
 
 document.querySelectorAll('.sync-panel button').forEach(btn => {
   btn.addEventListener('click', () => {
-    actions[btn.dataset.action]();
+    const act = btn.dataset.action;
+    touchDailyActivity();
+    actions[act]();
+    if (act === 'sleep' && new Date().getHours() < 23) completeTask('sleep');
+    gainInteractXp(3);
     saveState();
     updateUI();
     setTimeout(() => {
@@ -1701,6 +2254,8 @@ document.querySelectorAll('.sync-panel button').forEach(btn => {
 petEl.addEventListener('click', () => {
   petState.mood = Math.min(100, petState.mood + 2);
   bubbleEl.textContent = '嘿嘿，被你摸到啦~';
+  touchDailyActivity();
+  gainInteractXp(2);
   saveState();
   updateUI();
   setTimeout(() => { bubbleEl.textContent = '我在这儿陪着你~'; }, 2000);
@@ -1733,12 +2288,12 @@ let recognition = null;
 function addMessage(text, from) {
   const div = document.createElement('div');
   div.className = 'msg ' + (from === 'pet' ? 'pet-msg' : 'user-msg');
-  div.innerHTML = `
-    <span class="avatar">${from === 'pet' ? '🦊' : '🙋'}</span>
-    <span class="text">${text}</span>
-  `;
+  const avatar = from === 'pet' ? (SPECIES[petState.species] || SPECIES.fox).emoji : '🙋';
+  div.innerHTML = `<span class="avatar">${avatar}</span><span class="text"></span>`;
+  div.querySelector('.text').textContent = text;
   chatBox.appendChild(div);
   chatBox.scrollTop = chatBox.scrollHeight;
+  return div;
 }
 
 // 语音合成（小狐狸开口说话）
@@ -1868,23 +2423,39 @@ function getReply(input) {
   return fallbacks[Math.floor(Math.random() * fallbacks.length)];
 }
 
-// 发送消息
-function sendMessage() {
+// 发送消息（配置了大模型就用 LLM，失败或未配置回落到本地规则引擎）
+async function sendMessage() {
   const text = chatInput.value.trim();
   if (!text) return;
 
   addMessage(text, 'user');
   chatInput.value = '';
 
-  setTimeout(() => {
-    const reply = getReply(text);
-    addMessage(reply, 'pet');
-    petSpeak(reply);
+  const cfg = readConfig();
+  const useAi = cfg.chatAi !== false && !!(cfg.proxyUrl || cfg.apiKey);
+  const holder = addMessage('……', 'pet');
+  holder.classList.add('typing');
 
-    petEl.classList.remove('happy');
-    void petEl.offsetWidth;
-    petEl.classList.add('happy');
-  }, 400);
+  let reply = '';
+  if (useAi) {
+    try {
+      reply = await aiChatReply(text);
+    } catch (err) {
+      reply = '';
+    }
+  } else {
+    await new Promise(resolve => setTimeout(resolve, 350));
+  }
+  if (!reply) reply = getReply(text);
+
+  holder.classList.remove('typing');
+  holder.querySelector('.text').textContent = reply;
+  chatBox.scrollTop = chatBox.scrollHeight;
+  petSpeak(reply);
+
+  petEl.classList.remove('happy');
+  void petEl.offsetWidth;
+  petEl.classList.add('happy');
 }
 
 chatSendBtn.addEventListener('click', sendMessage);
@@ -1947,6 +2518,172 @@ voiceToggleBtn.addEventListener('click', () => {
 if (window.speechSynthesis) {
   speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
 }
+
+// ===================== 大模型台词 / AI 聊天（本地规则引擎兜底） =====================
+const DEFAULT_TEXT_MODEL = 'qwen-plus';
+
+const AI_LINE_SYSTEM = '你是「小狐狸陪伴」里的电子宠物。请根据主人今天的数据，用第一人称说一句 25~45 字的中文短句：语气温暖、可爱但不幼稚；必须自然引用至少两项具体数据（已摄入/目标/剩余额度、完成任务数、喝水杯数、天气温度、连续陪伴天数）；最多带 1 个 emoji；不要提及「数据」二字，不要编造没提供的数字；只输出这句话本身，不要引号与解释。';
+
+function buildLineContext() {
+  const totals = dietRecords.reduce((acc, r) => {
+    const m = normalizeItem(r);
+    acc.calories += m.calories;
+    acc.protein += m.protein;
+    acc.carbs += m.carbs;
+    acc.fat += m.fat;
+    return acc;
+  }, { calories: 0, protein: 0, carbs: 0, fat: 0 });
+  const target = Number(localStorage.getItem('fatTarget')) || 2000;
+  const t = loadTasks();
+  const p = xpProgress(petState.xp || 0);
+  const tempEl = document.getElementById('temp-text');
+  const tempText = tempEl ? tempEl.textContent : '';
+  const temp = /°C/.test(tempText) ? parseFloat(tempText) : NaN;
+  return {
+    species: (SPECIES[petState.species] || SPECIES.fox).name,
+    level: p.level,
+    title: p.title,
+    stage: PET_STAGE_NAMES[stageForLevel(p.level)],
+    streak: petState.streak || 0,
+    intake: Math.round(totals.calories),
+    target,
+    remaining: Math.round(target - totals.calories),
+    protein: Math.round(totals.protein),
+    carbs: Math.round(totals.carbs),
+    fat: Math.round(totals.fat),
+    water: t.water,
+    meal: t.meal,
+    sleep: t.sleep,
+    tasksDone: [t.water >= 8, t.meal, t.sleep].filter(Boolean).length,
+    temp: Number.isFinite(temp) ? temp : null,
+    hour: new Date().getHours()
+  };
+}
+
+// 规则引擎台词：未配置大模型或调用失败时的离线兜底（纯函数，便于测试）
+function ruleLine(ctx) {
+  const parts = [];
+  if (ctx.intake > ctx.target) {
+    parts.push('今天吃了 ' + ctx.intake + ' 大卡，超过目标 ' + (ctx.intake - ctx.target) + ' 大卡');
+  } else if (ctx.intake > 0) {
+    parts.push('今天已摄入 ' + ctx.intake + ' 大卡，离目标 ' + ctx.target + ' 还有 ' + (ctx.target - ctx.intake) + ' 大卡');
+  } else {
+    parts.push('今天还没记录饮食，目标是 ' + ctx.target + ' 大卡');
+  }
+  if (ctx.tasksDone >= 3) parts.push('三个小任务全部达成');
+  else if (ctx.tasksDone > 0) parts.push('小任务完成了 ' + ctx.tasksDone + '/3');
+  else parts.push('小任务还一个都没打卡');
+  if (typeof ctx.temp === 'number' && !isNaN(ctx.temp)) {
+    if (ctx.temp >= 30) parts.push('现在 ' + ctx.temp + '°C 有点热，记得补水');
+    else if (ctx.temp <= 10) parts.push('现在 ' + ctx.temp + '°C 挺冷的，多穿一件');
+    else parts.push('现在 ' + ctx.temp + '°C 温度正好');
+  }
+  if (ctx.hour >= 23) parts.push('已经很晚了，早点睡');
+  else if (ctx.hour < 6) parts.push('这么早还没睡，注意休息');
+  if (ctx.streak > 1) parts.push('我们已经连续陪伴 ' + ctx.streak + ' 天');
+  return '🦊 ' + parts.join('，') + '。';
+}
+
+// 文本模型调用：优先走 Worker 代理的文本模式，其次本地直连（仅调试）
+async function callTextModel(messages, opts) {
+  const cfg = readConfig();
+  const maxTokens = (opts && opts.maxTokens) || 220;
+  const proxyUrl = (cfg.proxyUrl || '').trim().replace(/\/+$/, '');
+
+  if (proxyUrl) {
+    const res = await fetchWithTimeout(proxyUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'text', messages: messages, model: (cfg.textModel || '').trim(), maxTokens: maxTokens })
+    }, 25000);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || ('文本服务返回错误 ' + res.status));
+    if (!data.content) throw new Error('文本服务未返回内容');
+    return String(data.content);
+  }
+
+  const apiKey = (cfg.apiKey || '').trim();
+  if (apiKey) {
+    const baseUrl = (cfg.baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, '');
+    const model = (cfg.textModel || DEFAULT_TEXT_MODEL).trim();
+    const res = await fetchWithTimeout(baseUrl + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: model, temperature: 0.8, max_tokens: maxTokens, messages: messages })
+    }, 25000);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error((data.error && data.error.message) || ('模型返回错误 ' + res.status));
+    const msg = data.choices && data.choices[0] && data.choices[0].message;
+    const content = msg && (typeof msg.content === 'string' ? msg.content : (msg.content && msg.content[0] && msg.content[0].text));
+    if (!content) throw new Error('模型未返回内容');
+    return String(content);
+  }
+
+  throw new Error('AI_NOT_CONFIGURED');
+}
+
+async function generatePetLine() {
+  const aiLineEl = document.getElementById('ai-line');
+  const aiLineMeta = document.getElementById('ai-line-meta');
+  const aiLineBtn = document.getElementById('ai-line-btn');
+  if (!aiLineEl) return;
+  const ctx = buildLineContext();
+
+  aiLineBtn.disabled = true;
+  aiLineBtn.textContent = '小狐狸正在想...';
+  aiLineEl.textContent = '让我想想今天该跟你说点什么…';
+
+  try {
+    const raw = await callTextModel([
+      { role: 'system', content: AI_LINE_SYSTEM },
+      { role: 'user', content: '今天的近况：' + JSON.stringify(ctx) }
+    ], { maxTokens: 160 });
+    const line = raw.trim().replace(/^["“「]|["”」]$/g, '');
+    aiLineEl.textContent = line;
+    aiLineMeta.textContent = '由 ' + ((readConfig().textModel || DEFAULT_TEXT_MODEL)) + ' 生成 · 只发送了上述汇总数据';
+    bubbleEl.textContent = line.length > 42 ? line.slice(0, 42) + '…' : line;
+    petSpeak(line);
+    try { localStorage.setItem('petAiLine', JSON.stringify({ date: todayStr(), text: line })); } catch (e) {}
+  } catch (err) {
+    const line = ruleLine(ctx);
+    aiLineEl.textContent = line;
+    aiLineMeta.textContent = err.message === 'AI_NOT_CONFIGURED'
+      ? '尚未配置文本模型，已用本地规则生成；配置后会更懂你'
+      : 'AI 生成失败（' + err.message + '），已切换本地规则台词';
+    bubbleEl.textContent = line;
+    try { localStorage.setItem('petAiLine', JSON.stringify({ date: todayStr(), text: line, rule: true })); } catch (e) {}
+  } finally {
+    aiLineBtn.disabled = false;
+    aiLineBtn.textContent = '✨ 帮我写一句';
+  }
+}
+
+async function aiChatReply(text) {
+  const ctx = buildLineContext();
+  const sys = '你是我（用户）的电子宠物伙伴，现在是' + ctx.species + '，等级 ' + ctx.level + '「' + ctx.title + '」，连续陪伴 ' + ctx.streak + ' 天。用第一人称回复，40 字以内，语气温暖俏皮；可以结合下面的真实数据，不要编造没有给出的数据；只输出回复本身。\n今天的近况：' + JSON.stringify(ctx);
+  const reply = await callTextModel([
+    { role: 'system', content: sys },
+    { role: 'user', content: text }
+  ], { maxTokens: 140 });
+  return String(reply).trim();
+}
+
+(function initAiLine() {
+  const aiLineEl = document.getElementById('ai-line');
+  const aiLineMeta = document.getElementById('ai-line-meta');
+  const aiLineBtn = document.getElementById('ai-line-btn');
+  if (!aiLineEl) return;
+  try {
+    const cache = JSON.parse(localStorage.getItem('petAiLine') || 'null');
+    if (cache && cache.date === todayStr() && cache.text) {
+      aiLineEl.textContent = cache.text;
+      if (aiLineMeta) aiLineMeta.textContent = cache.rule
+        ? '今日已生成（本地规则版），点按钮可换一句'
+        : '今天已经说过啦，想听新的可以再点一次';
+    }
+  } catch (e) {}
+  if (aiLineBtn) aiLineBtn.addEventListener('click', generatePetLine);
+})();
 
 // ===================== 环境信息（高精度定位 + 手动选城市） =====================
 const LOC_KEY = 'petLocation';
@@ -2084,6 +2821,8 @@ document.getElementById('settings-toggle').addEventListener('click', () => {
     const cfg = readConfig();
     document.getElementById('proxy-url').value = cfg.proxyUrl || '';
     document.getElementById('model-name').value = cfg.model || '';
+    document.getElementById('text-model').value = cfg.textModel || '';
+    document.getElementById('ai-chat-enable').checked = cfg.chatAi !== false;
     document.getElementById('direct-key').value = cfg.apiKey || '';
     document.getElementById('settings-status').textContent =
       (cfg.proxyUrl ? '✅ 已配置代理地址' : cfg.apiKey ? '⚠️ 当前为本地直连模式，仅适合自己调试' : '尚未配置，识别将按文件名降级估算');
@@ -2093,6 +2832,8 @@ document.getElementById('settings-save').addEventListener('click', () => {
   const cfg = {
     proxyUrl: document.getElementById('proxy-url').value.trim(),
     model: document.getElementById('model-name').value.trim() || DEFAULT_MODEL,
+    textModel: document.getElementById('text-model').value.trim(),
+    chatAi: document.getElementById('ai-chat-enable').checked,
     apiKey: document.getElementById('direct-key').value.trim(),
     baseUrl: DEFAULT_BASE_URL
   };
