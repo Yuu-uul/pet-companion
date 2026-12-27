@@ -593,7 +593,82 @@ progress { flex: 1; height: 10px; }
 }
 .settings-body .check-row input { flex: none; width: auto; }
 
-  </style>
+/* ===== 近 7 天热量趋势 ===== */
+.week-panel { margin-bottom: 16px; }
+.week-achieved { float: right; font-size: 12px; color: #00b894; font-weight: bold; }
+.week-chart { margin-top: 6px; }
+.week-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #fffaf6;
+  border: 1px solid #f6e7dc;
+  border-radius: 12px;
+}
+.week-svg .wc-base { stroke: #f0ded2; stroke-width: 1; }
+.week-svg .wc-target { stroke: #ff7675; stroke-width: 1.2; stroke-dasharray: 4 4; opacity: .85; }
+.week-svg .wc-target-label { font-size: 9px; fill: #e17055; }
+.week-svg .wc-val { font-size: 9px; fill: #8a6a55; }
+.week-svg .wc-val.today { font-weight: bold; fill: #e17055; }
+.week-svg .wc-day { font-size: 10px; fill: #b2a49a; }
+.week-svg .wc-day.today { fill: #e17055; font-weight: bold; }
+.week-svg .wc-star { font-size: 7px; fill: #00b894; }
+.week-tip { font-size: 10px; color: #b2a49a; line-height: 1.5; margin-top: 4px; }
+
+/* ===== 成就徽章 ===== */
+.badges-panel { margin-bottom: 16px; }
+.badge-count { font-size: 12px; color: #b2a49a; font-weight: normal; margin-left: 6px; }
+.badge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.badge {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  padding: 9px;
+  border: 1px solid #f4ebe4;
+  border-radius: 12px;
+  background: #fffdfb;
+  opacity: .64;
+  filter: grayscale(.75);
+  transition: opacity .25s ease, filter .25s ease, border-color .25s ease;
+}
+.badge.unlocked { opacity: 1; filter: none; border-color: #ffe0c8; background: #fff8ef; }
+.badge-icon { font-size: 20px; line-height: 1.2; flex: none; }
+.badge-main { flex: 1; min-width: 0; }
+.badge-name { font-size: 12px; font-weight: bold; color: #4a3b32; }
+.badge-desc { font-size: 10px; color: #b2a49a; margin: 1px 0 4px; line-height: 1.4; }
+.badge-bar { height: 4px; background: #f3e6da; border-radius: 999px; overflow: hidden; }
+.badge-bar i { display: block; height: 100%; background: #ffb347; border-radius: 999px; transition: width .3s ease; }
+.badge.unlocked .badge-bar i { background: #00b894; }
+.badge-prog { font-size: 9px; color: #b2a49a; margin-top: 2px; }
+
+/* ===== 环境彩蛋 / 生日 ===== */
+.env-egg {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: #fff8ef;
+  border: 1px dashed #ffd9c2;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #8a5a2b;
+  line-height: 1.6;
+}
+.env-egg[hidden] { display: none; }
+.env-egg p { margin: 0; font-size: 12px; }
+.birthday-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.birthday-row label { font-size: 12px; color: #636e72; flex: none; }
+.birthday-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid #dfe6e9;
+  border-radius: 8px;
+  font-size: 12px;
+  outline: none;
+}
+.birthday-row input:focus { border-color: #ff7675; }
+.birthday-row .small-btn { flex: none; padding: 6px 12px; }
+
+</style>
 </head>
 <body>
   <div class="container">
@@ -610,7 +685,7 @@ progress { flex: 1; height: 10px; }
       <div class="growth-head">
         <span id="growth-stage" class="stage-tag">幼崽期</span>
         <span id="growth-level" class="level-tag">Lv.1 新手饲养员</span>
-        <span id="growth-streak" class="streak-tag">🌱 今天开始陪伴</span>
+        <span id="growth-streak" class="streak-tag">🌱 3 个任务全打卡即达标</span>
       </div>
       <div class="xp-bar" title="经验值"><i id="xp-fill" style="width:0%"></i></div>
       <p id="xp-text" class="xp-text">0 / 60 XP</p>
@@ -694,10 +769,23 @@ progress { flex: 1; height: 10px; }
       </div>
     </div>
 
+    <!-- 近 7 天热量趋势 -->
+    <div class="week-panel">
+      <h3>📈 近 7 天热量 <span id="week-achieved" class="week-achieved">近 7 天达标 0 天</span></h3>
+      <div id="week-chart" class="week-chart"></div>
+      <p class="week-tip">柱高是每天摄入热量，红虚线是目标；下方绿点表示当天三件小事全部打卡（达标日）。</p>
+    </div>
+
     <!-- 每日小任务 -->
     <div class="tasks-panel">
       <h3>🎯 今日小任务 <span id="task-progress" class="task-progress">0/3</span></h3>
       <div id="task-list"></div>
+    </div>
+
+    <!-- 成就徽章 -->
+    <div class="badges-panel">
+      <h3>🏅 成就徽章 <span id="badge-count" class="badge-count">0/4</span></h3>
+      <div id="badge-grid" class="badge-grid"></div>
     </div>
 
     <!-- 热量计算器 -->
@@ -789,9 +877,15 @@ progress { flex: 1; height: 10px; }
       <p>📍 位置：<span id="location-text">获取中...</span></p>
       <p id="location-acc" class="loc-acc"></p>
       <p>🌡️ 温度：<span id="temp-text">获取中...</span></p>
+      <div id="env-egg" class="env-egg" hidden></div>
       <div class="env-actions">
         <button id="btn-relocate" class="small-btn">🎯 重新定位</button>
         <button id="btn-city" class="small-btn">🏙️ 手动选城市</button>
+      </div>
+      <div class="birthday-row">
+        <label for="birthday-input">🎂 我的生日</label>
+        <input type="date" id="birthday-input">
+        <button id="birthday-save" class="small-btn" type="button">保存</button>
       </div>
       <div id="city-panel" class="city-panel" hidden>
         <p class="hint-text">电脑浏览器通常只有 IP 粗定位，手动选择城市最准确，选好会自动记住。</p>
@@ -1003,10 +1097,10 @@ window.FOOD_DB = [
   { name: '番茄酱', unit: '一勺', calories: 15, protein: 0.2, carbs: 4, fat: 0, emoji: '🍅' }
 ];
 
-  </script>
+</script>
   <script>
 // ===================== 基础状态 =====================
-const petState = { hunger: 70, mood: 80, energy: 60, mode: 'idle', lastDecay: Date.now(), xp: 0, species: 'fox', streak: 0, lastActiveDate: '' };
+const petState = { hunger: 70, mood: 80, energy: 60, mode: 'idle', lastDecay: Date.now(), xp: 0, species: 'fox', streak: 0, lastActiveDate: '', achieveStreak: 0, lastAchieveDate: '' };
 let dietRecords = [];
 let draftItems = [];   // 待确认清单：识别/食物库/手动录入的条目，可编辑后再记账
 let draftNote = '';
@@ -1041,17 +1135,32 @@ function loadState() {
   if (!SPECIES[petState.species]) petState.species = 'fox';
   if (typeof petState.streak !== 'number') petState.streak = 0;
   if (typeof petState.lastActiveDate !== 'string') petState.lastActiveDate = '';
+  if (typeof petState.achieveStreak !== 'number' || !Number.isFinite(petState.achieveStreak)) petState.achieveStreak = 0;
+  if (typeof petState.lastAchieveDate !== 'string') petState.lastAchieveDate = '';
+  // 刷新时不保留上次的临时动作（睡觉/吃饭），避免卡在睡觉表情
+  petState.mode = 'idle';
 
   const savedDiet = localStorage.getItem('dietRecords');
   if (savedDiet) {
-    const data = JSON.parse(savedDiet);
-    const today = new Date().toDateString();
-    dietRecords = data.filter(r => r.date === today).map(r => Object.assign({}, r, normalizeItem(r)));
+    try {
+      const data = JSON.parse(savedDiet);
+      // 保留 30 天；老记录只有 date（toDateString），补成 YYYY-MM-DD 的 day
+      dietRecords = (Array.isArray(data) ? data : [])
+        .map(r => Object.assign({}, r, normalizeItem(r), { day: dayOfRecord(r) }))
+        .filter(r => r.day);
+      dietRecords = pruneDietRecords(dietRecords, todayStr(), KEEP_DAYS);
+      try { localStorage.setItem('dietRecords', JSON.stringify(dietRecords)); } catch (e) {}
+    } catch (e) { dietRecords = []; }
   }
+  backfillSummaries();
+  migrateStats();
   refreshStreakOnLoad();
   renderDiet();
   renderTasks();
+  renderBadges();
   updateUI();
+  updateDailySummary();
+  checkBadges();
 }
 
 function saveState() {
@@ -1472,6 +1581,8 @@ function confirmDraft() {
   touchDailyActivity();
   addXp(12);
   if (!loadTasks().meal) completeTask('meal');
+  // 放在打卡之后检查：解锁提示不会被任务完成文案盖掉
+  checkBadges();
 
   foodResult.innerHTML = '✅ 已记入今日饮食：<b>' + escapeHtml(names) + '</b>，共 <b>' + total + ' kcal</b>';
   draftItems = [];
@@ -1497,7 +1608,8 @@ document.getElementById('clear-draft-btn').addEventListener('click', () => {
 
 function addDietRecords(items) {
   const time = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
-  const date = new Date().toDateString();
+  const day = todayStr();
+  const addedNames = [];
   items.forEach(it => {
     const m = normalizeItem(it);
     dietRecords.push({
@@ -1509,11 +1621,20 @@ function addDietRecords(items) {
       carbs: m.carbs,
       fat: m.fat,
       time,
-      date
+      day
     });
+    if (m.name) addedNames.push(m.name);
   });
+  // 只保留最近 30 天，避免 localStorage 无限增长
+  dietRecords = pruneDietRecords(dietRecords, day, KEEP_DAYS);
+  // 累计统计（徽章用）：总条数 + 吃过的不同食物
+  const stats = readStats();
+  stats.totalRecords = (stats.totalRecords || 0) + items.length;
+  addedNames.forEach(n => { if (stats.foods.indexOf(n) < 0) stats.foods.push(n); });
+  saveStats(stats);
   saveState();
   renderDiet();
+  updateDailySummary();
 }
 
 function petEatFeedback(totalCalories, names) {
@@ -1741,7 +1862,9 @@ function renderMacroRings(totals) {
 }
 
 function renderDiet() {
-  const totals = dietRecords.reduce((acc, r) => {
+  // dietRecords 现在保留最近 30 天，这里只渲染今天
+  const list = todayRecords(dietRecords, todayStr());
+  const totals = list.reduce((acc, r) => {
     const m = normalizeItem(r);
     acc.calories += m.calories;
     acc.protein += m.protein;
@@ -1751,15 +1874,16 @@ function renderDiet() {
   }, { calories: 0, protein: 0, carbs: 0, fat: 0 });
 
   renderMacroRings(totals);
+  renderWeekChart();
 
-  if (dietRecords.length === 0) {
+  if (list.length === 0) {
     dietList.innerHTML = '<p class="empty-tip">今天还没有记录哦</p>';
     dietTotal.textContent = '总计: 0 kcal';
     return;
   }
 
   dietTotal.textContent = `总计: ${totals.calories} kcal`;
-  dietList.innerHTML = dietRecords.map(r => {
+  dietList.innerHTML = list.map(r => {
     const m = normalizeItem(r);
     return `
     <div class="diet-item">
@@ -1881,6 +2005,348 @@ function ensureDayTasks(tasks, today) {
     sleep: tasks.sleep === true,
     interact: Math.max(0, Number(tasks.interact) || 0)
   };
+}
+
+// ===================== 每日汇总 / 近 7 天趋势 / 成就徽章 / 节日天气彩蛋 =====================
+const SUMMARY_KEY = 'petDailySummary';
+const STATS_KEY = 'petStats';
+const BADGES_KEY = 'petBadges';
+const BIRTHDAY_KEY = 'petBirthday';
+const KEEP_DAYS = 30;
+
+const BADGES = [
+  { id: 'streak7', icon: '🔥', name: '自律七日', desc: '连续达标 7 天' },
+  { id: 'records100', icon: '📒', name: '百餐记录员', desc: '累计记录 100 条饮食' },
+  { id: 'water100', icon: '💧', name: '水润达人', desc: '累计喝满 100 杯水' },
+  { id: 'food5', icon: '🌈', name: '尝鲜小能手', desc: '记录过 5 种不同食物' }
+];
+
+const FESTIVAL_EGGS = {
+  '01-01': '🎉 元旦快乐！新的一年也要好好吃饭、好好睡觉~',
+  '02-14': '💘 情人节快乐，今天也要甜一点~',
+  '03-08': '🌷 女生节快乐，愿你被温柔以待~',
+  '05-01': '🛠️ 劳动节快乐，辛苦了，今天好好休息~',
+  '06-01': '🎈 儿童节快乐，愿你永远保留一点孩子气~',
+  '10-01': '🇨🇳 国庆节快乐，假期也别忘了规律吃饭哦~',
+  '12-24': '🍎 平安夜快乐，记得吃个苹果~',
+  '12-25': '🎄 圣诞节快乐，今天可以奖励自己一点小甜点~',
+  '12-31': '✨ 跨年夜快乐，明年也一起加油~'
+};
+
+function mmddStr(ts) {
+  const d = ts === undefined ? new Date() : new Date(ts);
+  return String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function dayOfRecord(r) {
+  if (r && r.day) return r.day;
+  const t = r && r.date ? new Date(r.date).getTime() : NaN;
+  return Number.isFinite(t) ? todayStr(t) : '';
+}
+
+// 记录按 day 过滤：严格匹配（用于按天汇总）
+function recordsOfDay(records, day) {
+  return (records || []).filter(r => r && r.day === day);
+}
+
+// 当日记录：没有 day 的老数据视为今天，避免旧测试/旧缓存丢数据
+function todayRecords(records, today) {
+  return (records || []).filter(r => r && (!r.day || r.day === today));
+}
+
+// 只保留最近 keepDays 天（含今天）
+function pruneDietRecords(records, today, keepDays) {
+  const keep = keepDays || KEEP_DAYS;
+  const end = new Date(today + 'T00:00:00').getTime();
+  const cutoff = todayStr(end - (keep - 1) * 86400000);
+  return (records || []).filter(r => r && r.day && r.day >= cutoff && r.day <= today);
+}
+
+// dailySummary 的一条：当天热量 / 三大营养素 / 喝水杯数 / 打卡状态
+function summarizeDay(records, tasks, day) {
+  const list = recordsOfDay(records, day);
+  const totals = list.reduce((acc, r) => {
+    const m = normalizeItem(r);
+    acc.calories += m.calories;
+    acc.protein += m.protein;
+    acc.carbs += m.carbs;
+    acc.fat += m.fat;
+    return acc;
+  }, { calories: 0, protein: 0, carbs: 0, fat: 0 });
+  const water = Math.min(8, Math.max(0, Number(tasks && tasks.water) || 0));
+  const meal = !!(tasks && tasks.meal);
+  const sleep = !!(tasks && tasks.sleep);
+  const tasksDone = [water >= 8, meal, sleep].filter(Boolean).length;
+  return {
+    calories: Math.round(totals.calories),
+    protein: Math.round(totals.protein * 10) / 10,
+    carbs: Math.round(totals.carbs * 10) / 10,
+    fat: Math.round(totals.fat * 10) / 10,
+    water,
+    tasksDone,
+    achieved: tasksDone === 3
+  };
+}
+
+// 连续达标递增：昨天达标则 +1，断档则从 1 重新开始
+function nextStreak(lastDate, streak, today, yesterday) {
+  if (lastDate === today) return Math.max(1, streak || 1);
+  return lastDate === yesterday ? Math.max(1, streak || 0) + 1 : 1;
+}
+
+// 近 7 天序列（按日期升序，最后一项是今天）
+function weekSeries(summaryMap, today, target) {
+  const map = summaryMap || {};
+  const end = new Date(today + 'T00:00:00').getTime();
+  const list = [];
+  for (let i = 6; i >= 0; i--) {
+    const ts = end - i * 86400000;
+    const day = todayStr(ts);
+    const s = map[day] || {};
+    const d = new Date(ts);
+    const cal = Math.max(0, Math.round(Number(s.calories) || 0));
+    list.push({
+      day: day,
+      label: (d.getMonth() + 1) + '/' + d.getDate(),
+      calories: cal,
+      achieved: s.achieved === true,
+      isToday: i === 0,
+      over: target > 0 && cal > target
+    });
+  }
+  return list;
+}
+
+// 手写 SVG 柱状图（不引入图表库）
+function weekChartSvg(series, target) {
+  const list = series || [];
+  const W = 336, H = 132, baseY = 100, topY = 14;
+  const maxVal = Math.max(1, target || 0, ...list.map(d => d.calories)) * 1.12;
+  const slot = W / Math.max(1, list.length);
+  const barW = 22;
+  let bars = '';
+  list.forEach((d, i) => {
+    const cx = Math.round(slot * i + slot / 2);
+    const h = Math.max(2, Math.round((d.calories / maxVal) * (baseY - topY)));
+    const x = Math.round(cx - barW / 2);
+    const y = baseY - h;
+    const fill = d.over ? '#ff7675' : '#ffb8a0';
+    bars += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + h + '" rx="6" fill="' + fill + '">' +
+      '<title>' + d.label + ' · ' + d.calories + ' kcal' + (d.achieved ? ' · 已达标' : '') + '</title></rect>' +
+      '<text x="' + cx + '" y="' + Math.max(10, y - 4) + '" text-anchor="middle" class="wc-val' + (d.isToday ? ' today' : '') + '">' + (d.calories || '') + '</text>' +
+      '<text x="' + cx + '" y="' + (baseY + 14) + '" text-anchor="middle" class="wc-day' + (d.isToday ? ' today' : '') + '">' + (d.isToday ? '今天' : d.label) + '</text>' +
+      (d.achieved ? '<text x="' + cx + '" y="' + (baseY + 25) + '" text-anchor="middle" class="wc-star">●</text>' : '');
+  });
+  let targetLine = '';
+  if (target > 0) {
+    const ty = Math.round(baseY - Math.min(1, target / maxVal) * (baseY - topY));
+    targetLine = '<line x1="0" y1="' + ty + '" x2="' + W + '" y2="' + ty + '" class="wc-target"/>' +
+      '<text x="' + (W - 3) + '" y="' + Math.max(9, ty - 4) + '" text-anchor="end" class="wc-target-label">目标 ' + target + '</text>';
+  }
+  return '<svg class="week-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="近 7 天热量柱状图">' +
+    '<line x1="0" y1="' + baseY + '" x2="' + W + '" y2="' + baseY + '" class="wc-base"/>' +
+    bars + targetLine + '</svg>';
+}
+
+// 徽章进度（0~goal，用于展示与解锁判断）
+function badgeProgress(stats) {
+  const s = stats || {};
+  const foods = Array.isArray(s.foods) ? Array.from(new Set(s.foods.filter(Boolean))).length : 0;
+  const clamp = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
+  return {
+    streak7: { cur: clamp(s.bestStreak, 7), goal: 7 },
+    records100: { cur: clamp(s.totalRecords, 100), goal: 100 },
+    water100: { cur: clamp(s.totalWater, 100), goal: 100 },
+    food5: { cur: clamp(foods, 5), goal: 5 }
+  };
+}
+
+// 天气彩蛋：下雨带伞、下雪路滑、降温添衣、高温补水
+function weatherEgg(code, temp) {
+  const c = Number(code);
+  const t = Number(temp);
+  if (code !== null && code !== undefined && Number.isFinite(c)) {
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) return '☔ 今天有雨，出门记得带伞，别淋湿啦~';
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return '❄️ 今天下雪了，路面滑，慢慢走~';
+  }
+  if (temp !== null && temp !== undefined && Number.isFinite(t)) {
+    if (t <= 10) return '🧣 降温啦，多穿一件，别着凉~';
+    if (t >= 32) return '🥤 天气很热，记得多喝水、少晒会儿太阳~';
+  }
+  return '';
+}
+
+// 生日 & 节日彩蛋：生日优先
+function dateEgg(mmdd, birthday) {
+  if (birthday && mmdd === birthday) return '🎂 生日快乐！今天是你的生日，毛球把今天所有的开心都送给你~';
+  return FESTIVAL_EGGS[mmdd] || '';
+}
+
+// ---- 本地存储读写（汇总 / 累计统计 / 徽章） ----
+function readJSON(key, fallback) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key));
+    return v === null || v === undefined ? fallback : v;
+  } catch (e) { return fallback; }
+}
+function readSummaryMap() {
+  const v = readJSON(SUMMARY_KEY, {});
+  return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+}
+function writeSummaryMap(map) {
+  try { localStorage.setItem(SUMMARY_KEY, JSON.stringify(map)); } catch (e) {}
+}
+function readStats() {
+  const v = readJSON(STATS_KEY, {});
+  return {
+    totalRecords: Math.max(0, Number(v.totalRecords) || 0),
+    totalWater: Math.max(0, Number(v.totalWater) || 0),
+    bestStreak: Math.max(0, Number(v.bestStreak) || 0),
+    foods: Array.isArray(v.foods) ? v.foods.filter(x => typeof x === 'string' && x) : []
+  };
+}
+function saveStats(s) {
+  try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch (e) {}
+}
+function readBadges() {
+  const v = readJSON(BADGES_KEY, {});
+  return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+}
+function writeBadges(b) {
+  try { localStorage.setItem(BADGES_KEY, JSON.stringify(b)); } catch (e) {}
+}
+function readBirthday() {
+  return localStorage.getItem(BIRTHDAY_KEY) || '';
+}
+
+// 给旧数据补 dailySummary（老记录只有热量，喝水和打卡记 0/未达标）
+function backfillSummaries() {
+  const map = readSummaryMap();
+  const days = Array.from(new Set(dietRecords.map(r => r.day).filter(Boolean)));
+  days.forEach(day => {
+    if (!map[day]) map[day] = summarizeDay(dietRecords, null, day);
+  });
+  writeSummaryMap(map);
+}
+
+// 首次启用累计统计时，用已有记录初始化
+function migrateStats() {
+  let stats;
+  if (localStorage.getItem(STATS_KEY)) {
+    stats = readStats();
+  } else {
+    const foods = [];
+    dietRecords.forEach(r => { if (r.name && foods.indexOf(r.name) < 0) foods.push(r.name); });
+    stats = { totalRecords: dietRecords.length, totalWater: 0, bestStreak: petState.achieveStreak || 0, foods };
+  }
+  if ((petState.achieveStreak || 0) > stats.bestStreak) stats.bestStreak = petState.achieveStreak;
+  saveStats(stats);
+}
+
+// 当前连续达标天数（今天或昨天达标才算连续中）
+function currentAchieveStreak() {
+  const today = todayStr();
+  const yest = todayStr(Date.now() - 86400000);
+  if (petState.lastAchieveDate === today || petState.lastAchieveDate === yest) return petState.achieveStreak || 0;
+  return 0;
+}
+
+// 记录今天达标：更新连续达标天数、最高纪录、奖励经验
+function recordAchievement(today) {
+  if (petState.lastAchieveDate === today) return false;
+  const yest = todayStr(Date.now() - 86400000);
+  petState.achieveStreak = nextStreak(petState.lastAchieveDate, petState.achieveStreak, today, yest);
+  petState.lastAchieveDate = today;
+  const stats = readStats();
+  stats.bestStreak = Math.max(stats.bestStreak || 0, petState.achieveStreak);
+  saveStats(stats);
+  addXp(10);
+  const line = '🎉 今天三件小事全部打卡，连续达标 ' + petState.achieveStreak + ' 天！';
+  bubbleEl.textContent = line;
+  petSpeak(line);
+  return true;
+}
+
+// 写入今天的 dailySummary（热量 / 三大营养素 / 喝水杯数 / 打卡状态 / 是否达标）
+function updateDailySummary() {
+  const today = todayStr();
+  const map = readSummaryMap();
+  const s = summarizeDay(dietRecords, loadTasks(), today);
+  map[today] = s;
+  writeSummaryMap(map);
+  if (s.achieved) recordAchievement(today);
+  renderWeekChart();
+  return s;
+}
+
+// 成就解锁检查（解锁后写入 petBadges，并冒泡庆祝）
+function checkBadges() {
+  const earned = readBadges();
+  const p = badgeProgress(readStats());
+  const unlocked = [];
+  BADGES.forEach(b => {
+    if (!earned[b.id] && p[b.id].cur >= p[b.id].goal) {
+      earned[b.id] = todayStr();
+      unlocked.push(b);
+    }
+  });
+  if (unlocked.length) {
+    writeBadges(earned);
+    const b = unlocked[unlocked.length - 1];
+    bubbleEl.textContent = '🏅 解锁成就「' + b.name + '」：' + b.desc;
+    petSpeak('解锁成就，' + b.name);
+    petEl.classList.remove('happy');
+    void petEl.offsetWidth;
+    petEl.classList.add('happy');
+  }
+  renderBadges();
+  return unlocked;
+}
+
+function renderBadges() {
+  const grid = document.getElementById('badge-grid');
+  if (!grid) return;
+  const earned = readBadges();
+  const p = badgeProgress(readStats());
+  grid.innerHTML = BADGES.map(b => {
+    const got = !!earned[b.id];
+    const pr = p[b.id];
+    const pct = Math.round(pr.cur / pr.goal * 100);
+    return '<div class="badge' + (got ? ' unlocked' : '') + '" title="' + escapeHtml(b.desc) + '">' +
+      '<span class="badge-icon">' + b.icon + '</span>' +
+      '<div class="badge-main">' +
+        '<div class="badge-name">' + escapeHtml(b.name) + '</div>' +
+        '<div class="badge-desc">' + escapeHtml(b.desc) + '</div>' +
+        '<div class="badge-bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="badge-prog">' + (got ? '已解锁 · ' + earned[b.id] : pr.cur + ' / ' + pr.goal) + '</div>' +
+      '</div></div>';
+  }).join('');
+  const count = document.getElementById('badge-count');
+  if (count) count.textContent = BADGES.filter(b => earned[b.id]).length + '/' + BADGES.length;
+}
+
+function renderWeekChart() {
+  const box = document.getElementById('week-chart');
+  if (!box) return;
+  const target = getMacroTargets().calories;
+  const series = weekSeries(readSummaryMap(), todayStr(), target);
+  const achievedDays = series.filter(d => d.achieved).length;
+  const label = document.getElementById('week-achieved');
+  if (label) label.textContent = '近 7 天达标 ' + achievedDays + ' 天';
+  box.innerHTML = weekChartSvg(series, target);
+}
+
+// 环境面板的节日 / 天气彩蛋
+function renderEnvEgg() {
+  const box = document.getElementById('env-egg');
+  if (!box) return;
+  const lines = [];
+  const d = dateEgg(mmddStr(), readBirthday());
+  if (d) lines.push(d);
+  const w = weatherEgg(lastWeather.code, lastWeather.temp);
+  if (w) lines.push(w);
+  box.hidden = lines.length === 0;
+  box.innerHTML = lines.map(t => '<p>' + escapeHtml(t) + '</p>').join('');
 }
 
 // 宠物造型：手绘贴纸风 SVG（粗深棕描边 / 小圆眼 / 粉腮红），按 物种 × 阶段 × 表情 参数化
@@ -2068,7 +2534,8 @@ function renderGrowth() {
   document.getElementById('growth-stage').textContent = PET_STAGE_NAMES[stageForLevel(p.level)];
   lvEl.textContent = 'Lv.' + p.level + ' ' + p.title;
   const streakEl = document.getElementById('growth-streak');
-  streakEl.textContent = petState.streak > 0 ? '🔥 连续陪伴 ' + petState.streak + ' 天' : '🌱 今天开始陪伴';
+  const achStreak = currentAchieveStreak();
+  streakEl.textContent = achStreak > 0 ? '🔥 连续达标 ' + achStreak + ' 天' : '🌱 3 个任务全打卡即达标';
   document.getElementById('xp-fill').style.width = p.percent + '%';
   document.getElementById('xp-text').textContent = p.next === null
     ? '已满级 · 累计 ' + (petState.xp || 0) + ' XP'
@@ -2081,18 +2548,15 @@ function renderGrowth() {
 function refreshStreakOnLoad() {
   const today = todayStr();
   const yest = todayStr(Date.now() - 86400000);
-  if (petState.lastActiveDate === today || petState.lastActiveDate === yest) return;
-  if (petState.lastActiveDate) petState.streak = 0;
+  // 连续达标断了（昨天也没达标）就归零
+  if (petState.lastAchieveDate !== today && petState.lastAchieveDate !== yest) petState.achieveStreak = 0;
 }
 
 function touchDailyActivity() {
   const today = todayStr();
   if (petState.lastActiveDate === today) return false;
-  const yest = todayStr(Date.now() - 86400000);
-  petState.streak = petState.lastActiveDate === yest ? Math.max(1, petState.streak || 1) + 1 : 1;
   petState.lastActiveDate = today;
-  addXp(5 + Math.min(20, (petState.streak - 1) * 5));
-  if (petState.streak > 1) bubbleEl.textContent = '今天也见面啦，连续陪伴 ' + petState.streak + ' 天~';
+  addXp(5);
   return true;
 }
 
@@ -2158,6 +2622,9 @@ function completeTask(key) {
   const line = TASK_LINES[key] || '任务完成！';
   bubbleEl.textContent = line;
   petSpeak(line);
+  // 打卡后刷新当日汇总：三项全完成会自动记为「达标日」并更新连续达标
+  updateDailySummary();
+  checkBadges();
   renderTasks();
   updateUI();
 }
@@ -2168,11 +2635,16 @@ function addWater() {
   touchDailyActivity();
   t.water += 1;
   saveTasks(t);
+  const stats = readStats();
+  stats.totalWater = (stats.totalWater || 0) + 1;
+  saveStats(stats);
   addXp(2);
   if (t.water >= 8) {
     completeTask('water');
   } else {
     bubbleEl.textContent = t.water === 4 ? '已经喝到一半啦，继续~' : '咕嘟咕嘟，今天第 ' + t.water + ' 杯水~';
+    updateDailySummary();
+    checkBadges();
     renderTasks();
     updateUI();
   }
@@ -2408,7 +2880,7 @@ function getReply(input) {
   }
 
   if (/(减肥|减脂|瘦|热量|卡路里|体重|胖)/.test(text)) {
-    const total = dietRecords.reduce((s, r) => s + r.calories, 0);
+    const total = todayRecords(dietRecords, todayStr()).reduce((s, r) => s + r.calories, 0);
     const target = localStorage.getItem('fatTarget');
     let reply = '减脂这件事别太急，慢慢来才稳。';
     if (target) {
@@ -2423,11 +2895,12 @@ function getReply(input) {
   }
 
   if (/(吃了|吃什么|吃了什么|今天吃|饮食|记录)/.test(text)) {
-    if (dietRecords.length === 0) {
+    const list = todayRecords(dietRecords, todayStr());
+    if (list.length === 0) {
       return '你今天还没记录过饮食呢。拍张食物的照片发给我，我陪你一起吃，顺便帮你算算热量~';
     }
-    const total = dietRecords.reduce((s, r) => s + r.calories, 0);
-    const names = dietRecords.map(r => r.emoji + r.name).join('、');
+    const total = list.reduce((s, r) => s + r.calories, 0);
+    const names = list.map(r => r.emoji + r.name).join('、');
     return `你今天吃了：${names}，一共 ${total} 大卡。记录得挺认真的，继续保持！`;
   }
 
@@ -2587,10 +3060,10 @@ if (window.speechSynthesis) {
 // ===================== 大模型台词 / AI 聊天（本地规则引擎兜底） =====================
 const DEFAULT_TEXT_MODEL = 'qwen-plus';
 
-const AI_LINE_SYSTEM = '你是「毛球陪伴」里的电子宠物。请根据主人今天的数据，用第一人称说一句 25~45 字的中文短句：语气温暖、可爱但不幼稚；必须自然引用至少两项具体数据（已摄入/目标/剩余额度、完成任务数、喝水杯数、天气温度、连续陪伴天数）；最多带 1 个 emoji；不要提及「数据」二字，不要编造没提供的数字；只输出这句话本身，不要引号与解释。';
+const AI_LINE_SYSTEM = '你是「毛球陪伴」里的电子宠物。请根据主人今天的数据，用第一人称说一句 25~45 字的中文短句：语气温暖、可爱但不幼稚；必须自然引用至少两项具体数据（已摄入/目标/剩余额度、完成任务数、喝水杯数、天气温度、连续达标天数）；最多带 1 个 emoji；不要提及「数据」二字，不要编造没提供的数字；只输出这句话本身，不要引号与解释。';
 
 function buildLineContext() {
-  const totals = dietRecords.reduce((acc, r) => {
+  const totals = todayRecords(dietRecords, todayStr()).reduce((acc, r) => {
     const m = normalizeItem(r);
     acc.calories += m.calories;
     acc.protein += m.protein;
@@ -2609,7 +3082,7 @@ function buildLineContext() {
     level: p.level,
     title: p.title,
     stage: PET_STAGE_NAMES[stageForLevel(p.level)],
-    streak: petState.streak || 0,
+    streak: currentAchieveStreak(),
     intake: Math.round(totals.calories),
     target,
     remaining: Math.round(target - totals.calories),
@@ -2645,7 +3118,7 @@ function ruleLine(ctx) {
   }
   if (ctx.hour >= 23) parts.push('已经很晚了，早点睡');
   else if (ctx.hour < 6) parts.push('这么早还没睡，注意休息');
-  if (ctx.streak > 1) parts.push('我们已经连续陪伴 ' + ctx.streak + ' 天');
+  if (ctx.streak > 1) parts.push('我们已经连续达标 ' + ctx.streak + ' 天');
   const face = (typeof SPECIES !== 'undefined' && typeof petState !== 'undefined' && SPECIES[petState.species]) ? SPECIES[petState.species].emoji : '🐾';
   return face + ' ' + parts.join('，') + '。';
 }
@@ -2726,7 +3199,7 @@ async function generatePetLine() {
 
 async function aiChatReply(text) {
   const ctx = buildLineContext();
-  const sys = '你是我（用户）的电子宠物伙伴，现在是' + ctx.species + '，等级 ' + ctx.level + '「' + ctx.title + '」，连续陪伴 ' + ctx.streak + ' 天。用第一人称回复，40 字以内，语气温暖俏皮；可以结合下面的真实数据，不要编造没有给出的数据；只输出回复本身。\n今天的近况：' + JSON.stringify(ctx);
+  const sys = '你是我（用户）的电子宠物伙伴，现在是' + ctx.species + '，等级 ' + ctx.level + '「' + ctx.title + '」，连续达标 ' + ctx.streak + ' 天。用第一人称回复，40 字以内，语气温暖俏皮；可以结合下面的真实数据，不要编造没有给出的数据；只输出回复本身。\n今天的近况：' + JSON.stringify(ctx);
   const reply = await callTextModel([
     { role: 'system', content: sys },
     { role: 'user', content: text }
@@ -2753,6 +3226,7 @@ async function aiChatReply(text) {
 
 // ===================== 环境信息（高精度定位 + 手动选城市） =====================
 const LOC_KEY = 'petLocation';
+let lastWeather = { code: null, temp: null };
 const locText = document.getElementById('location-text');
 const locAcc = document.getElementById('location-acc');
 const tempText = document.getElementById('temp-text');
@@ -2784,7 +3258,12 @@ function setLocText(text, accText, warn) {
 function loadWeather(lat, lon) {
   fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`)
     .then(res => res.json())
-    .then(data => { tempText.textContent = Math.round(data.current.temperature_2m) + '°C'; })
+    .then(data => {
+      const temp = Math.round(data.current.temperature_2m);
+      lastWeather = { code: data.current.weather_code, temp };
+      tempText.textContent = temp + '°C';
+      renderEnvEgg();
+    })
     .catch(() => { tempText.textContent = '获取失败'; });
 }
 function applyLocation(loc) {
@@ -2920,11 +3399,34 @@ loadState();
 renderFoodLib('');
 renderFavorites();
 getEnvInfo(false);
+renderEnvEgg();
+
+// 生日设置：只存 MM-DD，用于生日当天彩蛋
+(function initBirthday() {
+  const input = document.getElementById('birthday-input');
+  const btn = document.getElementById('birthday-save');
+  if (!input) return;
+  const saved = readBirthday();
+  if (saved) input.value = new Date().getFullYear() + '-' + saved;
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const v = input.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+        bubbleEl.textContent = '先选一个生日日期吧，我会记住的~';
+        return;
+      }
+      try { localStorage.setItem(BIRTHDAY_KEY, v.slice(5)); } catch (e) {}
+      renderEnvEgg();
+      bubbleEl.textContent = '记住啦，' + v.slice(5) + ' 是你的生日，到时候我会第一个说生日快乐~';
+      petSpeak('生日记好啦');
+    });
+  }
+})();
 // 首屏把聊天头像同步成当前物种（默认狐狸，换成别的物种后刷新也一致）
 document.querySelectorAll('.pet-msg .avatar').forEach(a => {
   a.textContent = (SPECIES[petState.species] || SPECIES.fox).emoji;
 });
 
-  </script>
+</script>
 </body>
 </html>
