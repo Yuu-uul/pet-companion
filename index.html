@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>我的同步电子宠物</title>
+  <title>毛球陪伴 · 你的健康搭子</title>
   <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -75,14 +75,15 @@ h3 { margin-bottom: 10px; color: #636e72; font-size: 16px; }
 
 .bubble {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 6px;
+  right: 6px;
   background: #fff;
   border-radius: 12px;
-  padding: 6px 10px;
-  font-size: 13px;
+  padding: 5px 9px;
+  font-size: 12px;
+  line-height: 1.45;
   box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-  max-width: 180px;
+  max-width: 148px;
 }
 
 /* ===== 状态条 ===== */
@@ -483,8 +484,8 @@ progress { flex: 1; height: 10px; }
 
 /* ===== 成长系统：SVG 宠物 / 等级 / 经验 / 连续陪伴 / 物种选择 ===== */
 .pet {
-  width: 132px;
-  height: 132px;
+  width: 140px;
+  height: 140px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -596,7 +597,7 @@ progress { flex: 1; height: 10px; }
 </head>
 <body>
   <div class="container">
-    <h1>🦊 小狐狸陪伴</h1>
+    <h1>🐾 毛球陪伴</h1>
 
     <!-- 宠物展示区 -->
     <div class="pet-stage">
@@ -615,10 +616,10 @@ progress { flex: 1; height: 10px; }
       <p id="xp-text" class="xp-text">0 / 60 XP</p>
       <div class="species-row" id="species-row">
         <button class="species-chip active" type="button" data-species="fox">🦊 狐狸</button>
-        <button class="species-chip" type="button" data-species="cat">🐱 猫咪</button>
-        <button class="species-chip" type="button" data-species="dog">🐶 狗狗</button>
         <button class="species-chip" type="button" data-species="rabbit">🐰 兔子</button>
-        <button class="species-chip" type="button" data-species="panda">🐼 熊猫</button>
+        <button class="species-chip" type="button" data-species="tiger">🐯 老虎</button>
+        <button class="species-chip" type="button" data-species="bear">🐻 小熊</button>
+        <button class="species-chip" type="button" data-species="pig">🐷 小猪</button>
       </div>
     </div>
 
@@ -743,12 +744,12 @@ progress { flex: 1; height: 10px; }
 
     <!-- 聊天陪伴区 -->
     <div class="chat-panel">
-      <h3>💬 和小狐狸聊天</h3>
+      <h3>💬 和毛球聊天</h3>
 
       <div id="chat-box" class="chat-box">
         <div class="msg pet-msg">
           <span class="avatar">🦊</span>
-          <span class="text">嗨，我是小狐狸，有什么想聊的都可以跟我说哦~</span>
+          <span class="text">嗨，我是你的毛球，有什么想聊的都可以跟我说哦~</span>
         </div>
       </div>
 
@@ -767,7 +768,7 @@ progress { flex: 1; height: 10px; }
 
     <!-- AI 今日寄语 -->
     <div class="ai-line-panel">
-      <h3>✨ 小狐狸的今日寄语</h3>
+      <h3>✨ 毛球的今日寄语</h3>
       <p id="ai-line" class="ai-line">点一下按钮，我会结合你今天的饮食、任务和天气说句话~</p>
       <p id="ai-line-meta" class="ai-line-meta"></p>
       <button id="ai-line-btn" class="secondary-btn" type="button">✨ 帮我写一句</button>
@@ -1278,7 +1279,7 @@ foodImageInput.addEventListener('change', () => {
   };
   reader.readAsDataURL(file);
 
-  foodResult.textContent = '图片已上传，点击按钮让 AI 识别并让小狐狸一起吃。';
+  foodResult.textContent = '图片已上传，点击按钮让 AI 识别并让毛球一起吃。';
   recognitionCard.hidden = true;
 });
 
@@ -1822,11 +1823,11 @@ calcBtn.addEventListener('click', () => {
 
 // ===================== 成长系统：经验 / 等级 / 称号 / 形态 / 连续陪伴 =====================
 const SPECIES = {
-  fox:    { name: '小狐狸', emoji: '🦊', body: '#F4943E', belly: '#FFF6EA', earIn: '#FFD5A8', nose: '#4A3426', earType: 'point', tail: 'fluffy' },
-  cat:    { name: '小猫咪', emoji: '🐱', body: '#B7BEC6', belly: '#F5F3F0', earIn: '#F4B6C2', nose: '#E58A9E', earType: 'point', tail: 'thin', whiskers: true, stripes: true },
-  dog:    { name: '小狗狗', emoji: '🐶', body: '#C98B55', belly: '#F8E9D6', earIn: '#E6C09A', nose: '#3E2C20', earType: 'drop', tail: 'short' },
-  rabbit: { name: '小兔子', emoji: '🐰', body: '#F7E9EE', belly: '#FFFFFF', earIn: '#F8C4D3', nose: '#E789A0', earType: 'long', tail: 'puff', whiskers: true },
-  panda:  { name: '小熊猫', emoji: '🐼', body: '#F7F7FA', belly: '#FFFFFF', earIn: '#3F3F46', nose: '#2F2F35', earType: 'round', tail: 'puff', panda: true }
+  fox:    { name: '小狐狸', emoji: '🦊', body: '#F58A5B', belly: '#FFF6E6', inner: '#FFF0DC', nose: '#5A4034', foot: '#6B4A34', stripe: null },
+  rabbit: { name: '小兔子', emoji: '🐰', body: '#FFF6E9', belly: '#FFFFFF', inner: '#FFC9D0', nose: '#E9899A', foot: '#FFF0DC', stripe: null },
+  tiger:  { name: '小老虎', emoji: '🐯', body: '#F2A455', belly: '#FFF4E2', inner: '#FFDDB4', nose: '#5A4034', foot: '#FFF4E2', stripe: '#5C4030' },
+  bear:   { name: '小熊',   emoji: '🐻', body: '#B98A63', belly: '#F4E0C8', inner: '#D9B48D', nose: '#4A3B32', foot: '#A5784F', stripe: null, paw: '#E8C9A8' },
+  pig:    { name: '小猪',   emoji: '🐷', body: '#F8B9C1', belly: '#F8B9C1', inner: '#F49AA6', nose: '#E98393', foot: '#F2A3AE', stripe: null, snout: '#F2919F' }
 };
 const PET_STAGE_NAMES = ['幼崽期', '少年期', '成年期'];
 const LEVEL_TITLES = [
@@ -1882,98 +1883,162 @@ function ensureDayTasks(tasks, today) {
   };
 }
 
-// 宠物造型：SVG 手绘，按 物种 × 阶段 × 表情 参数化
+// 宠物造型：手绘贴纸风 SVG（粗深棕描边 / 小圆眼 / 粉腮红），按 物种 × 阶段 × 表情 参数化
 function petSvg(speciesKey, stage, mood) {
-  const sp = SPECIES[speciesKey] || SPECIES.fox;
+  const key = SPECIES[speciesKey] ? speciesKey : 'fox';
+  const sp = SPECIES[key];
   const st = Math.max(0, Math.min(2, Number(stage) || 0));
-  const s = [0.9, 1.0, 1.07][st];
-  const ink = '#3E2C20';
-  const body = sp.body, belly = sp.belly;
+  const moodKey = mood || 'normal';
+  const scale = [0.88, 1, 1.06][st];
+  const INK = '#4A3B32';
+  const LN = (w) => `stroke="${INK}" stroke-width="${w || 2.6}" stroke-linejoin="round" stroke-linecap="round"`;
+  const mirror = (c) => `<g transform="translate(120 0) scale(-1 1)">${c}</g>`;
 
+  // ---- 尾巴（最底层） ----
   let tail = '';
-  if (sp.tail === 'fluffy') {
-    tail = `<path d="M82 94 C100 98 112 84 106 68 C102 57 88 56 83 65 C94 70 96 82 86 88 C84 90 82 91 80 91 Z" fill="${body}"/>` +
-           `<path d="M106 68 C102 57 88 56 83 65 C88 66 93 69 96 73 C99 77 100 82 99 87 C103 82 107 75 106 68 Z" fill="${belly}"/>`;
-  } else if (sp.tail === 'thin') {
-    tail = `<path d="M80 96 C99 97 105 84 99 70" fill="none" stroke="${body}" stroke-width="7.5" stroke-linecap="round"/>`;
-  } else if (sp.tail === 'short') {
-    tail = `<path d="M80 94 C95 95 101 86 96 77" fill="none" stroke="${body}" stroke-width="9" stroke-linecap="round"/>`;
+  if (key === 'fox') {
+    tail = `<path d="M86 107 C105 108 116 90 109 73 C104 61 89 61 85 76 C94 84 92 98 82 105 Z" fill="${sp.body}" ${LN()}/>` +
+      `<path d="M109 73 C104 61 89 61 85 76 C92 72 99 75 102 82 C105 90 103 100 97 105 C107 100 113 86 109 73 Z" fill="${sp.belly}"/>`;
+  } else if (key === 'rabbit') {
+    tail = `<circle cx="89" cy="102" r="9.5" fill="${sp.belly}" ${LN()}/>`;
+  } else if (key === 'tiger') {
+    tail = `<path d="M84 100 C100 101 109 88 102 73" fill="none" stroke="${INK}" stroke-width="13.5" stroke-linecap="round"/>` +
+      `<path d="M84 100 C100 101 109 88 102 73" fill="none" stroke="${sp.body}" stroke-width="8.4" stroke-linecap="round"/>` +
+      `<path d="M90 99 l0 6 M96 95 l4 5 M100 88 l5 2 M102 80 l4 -1" fill="none" stroke="${sp.stripe}" stroke-width="2.8" stroke-linecap="round"/>`;
+  } else if (key === 'bear') {
+    tail = `<circle cx="88" cy="104" r="7" fill="${sp.body}" ${LN()}/>`;
   } else {
-    tail = `<circle cx="88" cy="97" r="9" fill="${sp.panda ? '#3F3F46' : belly}"/>`;
+    tail = `<path d="M84 97 C93 92 99 97 97 102 C95 106 88 104 90 100" fill="none" ${LN(2.6)}/>`;
   }
 
+  // ---- 耳朵（头后） ----
   let ears = '';
-  if (sp.earType === 'point') {
-    ears = `<path d="M33 44 L35 14 L58 31 Z" fill="${body}"/><path d="M72 31 L95 14 L97 44 Z" fill="${body}"/>` +
-           `<path d="M37.5 39 L39 22 L51 31 Z" fill="${sp.earIn}"/><path d="M79 31 L91 22 L92.5 39 Z" fill="${sp.earIn}"/>`;
-  } else if (sp.earType === 'drop') {
-    ears = `<ellipse cx="31" cy="54" rx="8" ry="16" fill="${body}" transform="rotate(14 31 54)"/>` +
-           `<ellipse cx="89" cy="54" rx="8" ry="16" fill="${body}" transform="rotate(-14 89 54)"/>`;
-  } else if (sp.earType === 'long') {
-    ears = `<ellipse cx="45" cy="21" rx="7.5" ry="19" fill="${body}" transform="rotate(-9 45 21)"/>` +
-           `<ellipse cx="75" cy="21" rx="7.5" ry="19" fill="${body}" transform="rotate(9 75 21)"/>` +
-           `<ellipse cx="45" cy="22" rx="3.6" ry="12" fill="${sp.earIn}" transform="rotate(-9 45 22)"/>` +
-           `<ellipse cx="75" cy="22" rx="3.6" ry="12" fill="${sp.earIn}" transform="rotate(9 75 22)"/>`;
+  if (key === 'fox') {
+    const e = `<path d="M72 34 C76 20 84 9 92 7 C97 14 98 34 95 47 C88 41 79 37 72 34 Z" fill="${sp.body}" ${LN()}/>` +
+      `<path d="M80.5 33 C83 24 87.5 17 90 15.5 C93 21 93.5 32 91.8 40.5 C87.5 37 83.5 34.5 80.5 33 Z" fill="${sp.inner}"/>` +
+      `<path d="M87 8 C91 7 95 10 96 16 L97 27 C94 18 91 12 87 8 Z" fill="${sp.nose}"/>`;
+    ears = e + mirror(e);
+  } else if (key === 'rabbit') {
+    const e = `<ellipse cx="77" cy="16" rx="10" ry="24" transform="rotate(9 77 16)" fill="${sp.body}" ${LN()}/>` +
+      `<ellipse cx="77" cy="17" rx="5" ry="15" transform="rotate(9 77 17)" fill="${sp.inner}"/>`;
+    ears = e + mirror(e);
+  } else if (key === 'tiger' || key === 'bear') {
+    const e = `<circle cx="87" cy="25" r="12" fill="${sp.body}" ${LN()}/>` +
+      `<circle cx="87" cy="25" r="6" fill="${sp.inner}"/>`;
+    ears = e + mirror(e);
   } else {
-    ears = `<circle cx="37" cy="31" r="10.5" fill="${sp.earIn}"/><circle cx="83" cy="31" r="10.5" fill="${sp.earIn}"/>`;
+    const e = `<path d="M74 34 C79 19 97 16 102 27 C105 36 95 46 83 45 C86 39 81 36 74 34 Z" fill="${sp.body}" ${LN()}/>` +
+      `<path d="M82 33 C86 24 95 22 97 28 C98 34 92 40 85 40 C87 36 85 34 82 33 Z" fill="${sp.inner}"/>`;
+    ears = e + mirror(e);
   }
 
-  let eyes = '';
-  let mouth = `<path d="M52.5 66 Q58 71 63.5 66" fill="none" stroke="${sp.nose}" stroke-width="1.8" stroke-linecap="round"/>`;
-  if (mood === 'happy') {
-    eyes = `<path d="M42 56 q4.6 -7 9.2 0" fill="none" stroke="${ink}" stroke-width="3.1" stroke-linecap="round"/>` +
-           `<path d="M65 56 q4.6 -7 9.2 0" fill="none" stroke="${ink}" stroke-width="3.1" stroke-linecap="round"/>`;
-    mouth = `<path d="M51.5 64.5 q6.5 9 13 0 z" fill="#E8736F" stroke="${sp.nose}" stroke-width="1.4" stroke-linejoin="round"/>`;
-  } else if (mood === 'sleepy') {
-    eyes = `<path d="M42.4 54.5 q4.6 4.6 9.2 0" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>` +
-           `<path d="M65 54.5 q4.6 4.6 9.2 0" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>`;
-    mouth = `<path d="M54.5 67 q3.5 3 7 0" fill="none" stroke="${sp.nose}" stroke-width="1.8" stroke-linecap="round"/>`;
-  } else if (mood === 'hungry') {
-    eyes = `<circle cx="46.5" cy="54.5" r="3.5" fill="${ink}"/><circle cx="69.5" cy="54.5" r="3.5" fill="${ink}"/>` +
-           `<circle cx="45.4" cy="53.3" r="1.1" fill="#fff"/><circle cx="68.4" cy="53.3" r="1.1" fill="#fff"/>` +
-           `<path d="M41 45.5 l9.5 2.4" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>` +
-           `<path d="M75 45.5 l-9.5 2.4" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`;
-    mouth = `<ellipse cx="58" cy="68" rx="3" ry="2.6" fill="none" stroke="${sp.nose}" stroke-width="1.8"/>`;
+  // ---- 身体 / 肚 / 脚 / 手 ----
+  let body = `<path d="M60 69 C76 69 87 81 87 96 C87 108 75 114 60 114 C45 114 33 108 33 96 C33 81 44 69 60 69 Z" fill="${sp.body}" ${LN()}/>`;
+  if (key !== 'rabbit' && key !== 'pig') {
+    body += `<ellipse cx="60" cy="97" rx="17" ry="13" fill="${sp.belly}"/>`;
+  } else if (key === 'rabbit') {
+    body += `<ellipse cx="60" cy="98" rx="16" ry="12" fill="#FFFFFF" opacity=".8"/>`;
+  }
+  if (key === 'tiger') {
+    body += `<path d="M36 89 l7 1.6 M34 96 l7 0.6 M84 89 l-7 1.6 M86 96 l-7 0.6" fill="none" stroke="${sp.stripe}" stroke-width="2.6" stroke-linecap="round"/>`;
+  }
+  body += `<ellipse cx="45" cy="112" rx="9.5" ry="5.6" fill="${sp.foot}" ${LN()}/>` +
+    `<ellipse cx="75" cy="112" rx="9.5" ry="5.6" fill="${sp.foot}" ${LN()}/>`;
+  if (key === 'bear') {
+    body += `<ellipse cx="31" cy="95" rx="6" ry="9" transform="rotate(16 31 95)" fill="${sp.body}" ${LN()}/>` +
+      `<ellipse cx="93" cy="88" rx="8" ry="10" transform="rotate(-24 93 88)" fill="${sp.body}" ${LN()}/>` +
+      `<circle cx="93" cy="89" r="3.4" fill="${sp.paw}"/>` +
+      `<circle cx="89.6" cy="83" r="1.5" fill="${sp.paw}"/><circle cx="96.4" cy="83" r="1.5" fill="${sp.paw}"/>`;
   } else {
-    eyes = `<circle cx="46.5" cy="54.5" r="3.4" fill="${ink}"/><circle cx="69.5" cy="54.5" r="3.4" fill="${ink}"/>` +
-           `<circle cx="45.4" cy="53.3" r="1.15" fill="#fff"/><circle cx="68.4" cy="53.3" r="1.15" fill="#fff"/>`;
+    body += `<ellipse cx="32" cy="96" rx="6.2" ry="9" transform="rotate(16 32 96)" fill="${sp.body}" ${LN()}/>` +
+      `<ellipse cx="88" cy="96" rx="6.2" ry="9" transform="rotate(-16 88 96)" fill="${sp.body}" ${LN()}/>`;
   }
 
-  const pandaPatch = sp.panda
-    ? `<ellipse cx="46" cy="55" rx="8.4" ry="9.8" fill="#3F3F46" transform="rotate(-14 46 55)"/>` +
-      `<ellipse cx="70" cy="55" rx="8.4" ry="9.8" fill="#3F3F46" transform="rotate(14 70 55)"/>`
+  // ---- 头 + 脸色块 ----
+  let head = `<ellipse cx="60" cy="53" rx="31" ry="27" fill="${sp.body}" ${LN()}/>`;
+  if (key === 'fox' || key === 'tiger') {
+    head += `<path d="M31 62 C33 74 45 81 60 81 C75 81 87 74 89 62 C84 65 76 63 70 59 C66 56 63 55 60 55 C57 55 54 56 50 59 C44 63 36 65 31 62 Z" fill="${sp.belly}"/>`;
+  } else if (key === 'bear') {
+    head += `<ellipse cx="60" cy="64" rx="15" ry="11" fill="${sp.belly}"/>`;
+  }
+  if (key === 'tiger') {
+    head += `<path d="M54 28 l1 9 M60 26 l0 10 M66 28 l-1 9" fill="none" stroke="${sp.stripe}" stroke-width="2.8" stroke-linecap="round"/>`;
+    const cheek = `<path d="M80 43 L88 45 M80 50 L88 50" fill="none" stroke="${sp.stripe}" stroke-width="2.6" stroke-linecap="round"/>`;
+    head += cheek + mirror(cheek);
+  }
+
+  // ---- 五官 ----
+  const eye = (cx, cy) => `<circle cx="${cx}" cy="${cy || 51}" r="3" fill="#3A2A20"/><circle cx="${cx - 1}" cy="${(cy || 51) - 1.1}" r="0.9" fill="#FFFFFF" opacity=".85"/>`;
+  const pigEyeY = 47;
+  let eyes, mouth, extra = '';
+  const mouthY = key === 'pig' ? 3.5 : 0;
+  if (moodKey === 'happy') {
+    const ey = key === 'pig' ? pigEyeY : 51;
+    if (key === 'pig') mouth = `<path d="M54 72.4 Q60 82 66 72.4 Z" fill="#7E4038" ${LN(2.2)}/>` +
+      `<path d="M57 77 Q60 80.6 63 77 Q60 76 57 77 Z" fill="#FF9FA0"/>`;
+    eyes = `<path d="M41 ${ey + 1} q4 -6 8 0" fill="none" stroke="#3A2A20" stroke-width="2.9" stroke-linecap="round"/>` +
+      `<path d="M71 ${ey + 1} q4 -6 8 0" fill="none" stroke="#3A2A20" stroke-width="2.9" stroke-linecap="round"/>`;
+    if (key !== 'pig') mouth = `<path d="M53 ${67.5 + mouthY} Q60 ${79 + mouthY} 67 ${67.5 + mouthY} Z" fill="#7E4038" ${LN(2.2)}/>` +
+      `<path d="M56.6 ${72.5 + mouthY} Q60 ${77.5 + mouthY} 63.4 ${72.5 + mouthY} Q60 ${71.2 + mouthY} 56.6 ${72.5 + mouthY} Z" fill="#FF9FA0"/>`;
+    if (key === 'rabbit') {
+      extra += `<rect x="56.2" y="66.8" width="3.4" height="4" rx="1.2" fill="#FFFFFF" ${LN(1.5)}/>` +
+        `<rect x="60.4" y="66.8" width="3.4" height="4" rx="1.2" fill="#FFFFFF" ${LN(1.5)}/>`;
+    }
+  } else if (moodKey === 'sleepy') {
+    const ey = key === 'pig' ? pigEyeY - 1 : 51.5;
+    eyes = `<path d="M41 ${ey} q4 5 8 0" fill="none" stroke="#3A2A20" stroke-width="2.7" stroke-linecap="round"/>` +
+      `<path d="M71 ${ey} q4 5 8 0" fill="none" stroke="#3A2A20" stroke-width="2.7" stroke-linecap="round"/>`;
+    mouth = `<path d="M57 ${key === 'pig' ? 74.5 : 70} q3 2.6 6 0" fill="none" ${LN(2)}/>`;
+  } else if (moodKey === 'hungry') {
+    eyes = eye(key === 'pig' ? 44 : 45, key === 'pig' ? pigEyeY : 51) + eye(key === 'pig' ? 76 : 75, key === 'pig' ? pigEyeY : 51) +
+      `<path d="M38 41.5 L48 44 M82 41.5 L72 44" fill="none" stroke="#3A2A20" stroke-width="2" stroke-linecap="round"/>`;
+    mouth = `<path d="M54 ${key === 'pig' ? 76 : 71} q6 -4 12 0" fill="none" ${LN(2)}/>`;
+  } else {
+    eyes = eye(key === 'pig' ? 44 : 45, key === 'pig' ? pigEyeY : 51) + eye(key === 'pig' ? 76 : 75, key === 'pig' ? pigEyeY : 51);
+    mouth = key === 'pig'
+      ? `<path d="M54.5 72.6 q3 2.5 5.5 0 q2.5 2.5 5.5 0" fill="none" ${LN(2)}/>`
+      : `<path d="M60 65.6 v2.4" fill="none" ${LN(2)}/>` +
+        `<path d="M54 68.2 q3 2.6 6 0 q3 2.6 6 0" fill="none" ${LN(2)}/>`;
+  }
+
+  let nose = '';
+  if (key === 'fox') {
+    nose = `<ellipse cx="60" cy="63" rx="3.6" ry="2.7" fill="${sp.nose}"/><ellipse cx="58.8" cy="62.3" rx="1" ry=".7" fill="#FFFFFF" opacity=".5"/>`;
+  } else if (key === 'rabbit') {
+    nose = `<path d="M56.6 61.6 Q60 60 63.4 61.6 Q60 65.4 56.6 61.6 Z" fill="${sp.nose}"/>`;
+  } else if (key === 'tiger') {
+    nose = `<path d="M56.6 61.8 Q60 60.2 63.4 61.8 Q60 66 56.6 61.8 Z" fill="${sp.nose}"/>`;
+  } else if (key === 'bear') {
+    nose = `<ellipse cx="60" cy="62" rx="4.2" ry="3.1" fill="${sp.nose}"/><ellipse cx="58.6" cy="61.2" rx="1.1" ry=".75" fill="#FFFFFF" opacity=".45"/>`;
+  } else {
+    nose = `<ellipse cx="60" cy="63" rx="9.6" ry="6.8" fill="${sp.snout}" ${LN(2.4)}/>` +
+      `<path d="M56.6 61.6 v3 M63.4 61.6 v3" stroke="#C96C7B" stroke-width="2.1" stroke-linecap="round" fill="none"/>`;
+  }
+
+  const blushCy = key === 'pig' ? 63 : 62;
+  const blush = `<ellipse cx="${key === 'pig' ? 36.5 : 37}" cy="${blushCy}" rx="${key === 'pig' ? 6 : 7}" ry="4.4" fill="#FFB4AC" opacity=".78"/>` +
+    `<ellipse cx="${key === 'pig' ? 83.5 : 83}" cy="${blushCy}" rx="${key === 'pig' ? 6 : 7}" ry="4.4" fill="#FFB4AC" opacity=".78"/>`;
+
+  // ---- 阶段配饰 ----
+  let wear = '';
+  if (st === 0) {
+    wear = `<path d="M41 75 Q60 89 79 75 L82 83 Q60 100 38 83 Z" fill="#FFD6E0" ${LN()}/>` +
+      `<circle cx="60" cy="88" r="3" fill="#FFFFFF" ${LN(1.8)}/>`;
+  } else if (st === 2) {
+    wear = `<path d="M39 74 Q60 88 81 74 L85 82 Q60 98 35 82 Z" fill="#E17055" ${LN()}/>` +
+      `<path d="M69 87 L74 102 L82 100 L77 86 Z" fill="#D65B44" ${LN()}/>`;
+  }
+  const ahoge = st === 0
+    ? `<path d="M57 28 Q54 17 64 14 Q60 20 62 27 Z" fill="${sp.body}" ${LN(2.2)}/>`
     : '';
-  const stripes = sp.stripes
-    ? `<path d="M53 36 l2 4 M58 34 l0 5 M63 36 l-2 4" stroke="#8D969F" stroke-width="2" stroke-linecap="round" fill="none"/>`
-    : '';
-  const whiskers = sp.whiskers
-    ? `<path d="M34 63 l-9 -2.4 M34 67 l-9 1.6 M82 63 l9 -2.4 M82 67 l9 1.6" stroke="${sp.nose}" stroke-width="1.3" stroke-linecap="round" opacity=".45"/>`
-    : '';
-  const bib = st === 0
-    ? `<path d="M44 79 Q58 91 72 79 L74 89 Q58 99 42 89 Z" fill="#FFD6E0"/><circle cx="58" cy="87" r="2.4" fill="#FFFFFF" opacity=".85"/>` +
-      `<path d="M57 29 q2 -8 9 -7" fill="none" stroke="${body}" stroke-width="4" stroke-linecap="round"/>`
-    : '';
-  const scarf = st === 2
-    ? `<path d="M35 76 Q58 91 81 76 L85 84 Q58 101 31 84 Z" fill="#E17055"/>` +
-      `<path d="M67 88 l7 17 l8 -3 l-7 -16 z" fill="#D65B44"/>`
+  const zzz = moodKey === 'sleepy'
+    ? `<text x="95" y="40" font-size="11" font-weight="bold" fill="#7C8794" font-family="sans-serif">z</text>` +
+      `<text x="102" y="31" font-size="7.5" font-weight="bold" fill="#9BA6B2" font-family="sans-serif">z</text>`
     : '';
 
   return `<svg class="pet-svg" viewBox="0 0 120 120" role="img" aria-label="${sp.name}">` +
-    `<g transform="translate(60 86) scale(${s}) translate(-60 -86)">` +
-      tail +
-      `<ellipse cx="58" cy="90" rx="24" ry="20" fill="${body}"/>` +
-      `<ellipse cx="58" cy="96" rx="14" ry="12" fill="${belly}"/>` +
-      `<ellipse cx="46" cy="110" rx="8" ry="4.2" fill="${belly}"/>` +
-      `<ellipse cx="71" cy="110" rx="8" ry="4.2" fill="${belly}"/>` +
-      ears +
-      `<circle cx="58" cy="56" r="${st === 0 ? 27 : 26}" fill="${body}"/>` +
-      (sp.panda ? '' : `<ellipse cx="58" cy="65" rx="15.5" ry="11" fill="${belly}"/>`) +
-      pandaPatch + stripes +
-      `<ellipse cx="40" cy="62.5" rx="4.6" ry="2.9" fill="#FFB3A7" opacity=".8"/>` +
-      `<ellipse cx="76" cy="62.5" rx="4.6" ry="2.9" fill="#FFB3A7" opacity=".8"/>` +
-      eyes +
-      `<ellipse cx="58" cy="61.5" rx="3.2" ry="2.3" fill="${sp.nose}"/>` +
-      mouth + whiskers + bib + scarf +
+    `<g transform="translate(60 115) scale(${scale}) translate(-60 -115)">` +
+      tail + ears + body + head + eyes + nose + mouth + extra + blush + wear + ahoge + zzz +
     `</g>` +
   `</svg>`;
 }
@@ -2203,7 +2268,7 @@ function renderTasks() {
     petEl.classList.remove('happy');
     void petEl.offsetWidth;
     petEl.classList.add('happy');
-    bubbleEl.textContent = '换好新造型啦，我是' + SPECIES[key].name + '~';
+    bubbleEl.textContent = '换好啦，我是' + SPECIES[key].name + '~';
     document.querySelectorAll('.pet-msg .avatar').forEach(a => { a.textContent = SPECIES[key].emoji; });
   });
 })();
@@ -2296,7 +2361,7 @@ function addMessage(text, from) {
   return div;
 }
 
-// 语音合成（小狐狸开口说话）
+// 语音合成（毛球开口说话）
 function petSpeak(text) {
   if (!voiceEnabled || !window.speechSynthesis) return;
 
@@ -2399,7 +2464,7 @@ function getReply(input) {
   }
 
   if (/(你是谁|你叫|名字|多大)/.test(text)) {
-    return '我是你的小狐狸，一只会陪你吃饭、睡觉、学习的电子宠物。你摸我一下我会很开心的~';
+    return '我是你的毛球，一只会陪你吃饭、睡觉、学习的电子宠物。你摸我一下我会很开心的~';
   }
 
   if (/(谢谢|感谢|辛苦)/.test(text)) {
@@ -2522,7 +2587,7 @@ if (window.speechSynthesis) {
 // ===================== 大模型台词 / AI 聊天（本地规则引擎兜底） =====================
 const DEFAULT_TEXT_MODEL = 'qwen-plus';
 
-const AI_LINE_SYSTEM = '你是「小狐狸陪伴」里的电子宠物。请根据主人今天的数据，用第一人称说一句 25~45 字的中文短句：语气温暖、可爱但不幼稚；必须自然引用至少两项具体数据（已摄入/目标/剩余额度、完成任务数、喝水杯数、天气温度、连续陪伴天数）；最多带 1 个 emoji；不要提及「数据」二字，不要编造没提供的数字；只输出这句话本身，不要引号与解释。';
+const AI_LINE_SYSTEM = '你是「毛球陪伴」里的电子宠物。请根据主人今天的数据，用第一人称说一句 25~45 字的中文短句：语气温暖、可爱但不幼稚；必须自然引用至少两项具体数据（已摄入/目标/剩余额度、完成任务数、喝水杯数、天气温度、连续陪伴天数）；最多带 1 个 emoji；不要提及「数据」二字，不要编造没提供的数字；只输出这句话本身，不要引号与解释。';
 
 function buildLineContext() {
   const totals = dietRecords.reduce((acc, r) => {
@@ -2581,7 +2646,8 @@ function ruleLine(ctx) {
   if (ctx.hour >= 23) parts.push('已经很晚了，早点睡');
   else if (ctx.hour < 6) parts.push('这么早还没睡，注意休息');
   if (ctx.streak > 1) parts.push('我们已经连续陪伴 ' + ctx.streak + ' 天');
-  return '🦊 ' + parts.join('，') + '。';
+  const face = (typeof SPECIES !== 'undefined' && typeof petState !== 'undefined' && SPECIES[petState.species]) ? SPECIES[petState.species].emoji : '🐾';
+  return face + ' ' + parts.join('，') + '。';
 }
 
 // 文本模型调用：优先走 Worker 代理的文本模式，其次本地直连（仅调试）
@@ -2630,7 +2696,7 @@ async function generatePetLine() {
   const ctx = buildLineContext();
 
   aiLineBtn.disabled = true;
-  aiLineBtn.textContent = '小狐狸正在想...';
+  aiLineBtn.textContent = '毛球正在想...';
   aiLineEl.textContent = '让我想想今天该跟你说点什么…';
 
   try {
@@ -2854,6 +2920,10 @@ loadState();
 renderFoodLib('');
 renderFavorites();
 getEnvInfo(false);
+// 首屏把聊天头像同步成当前物种（默认狐狸，换成别的物种后刷新也一致）
+document.querySelectorAll('.pet-msg .avatar').forEach(a => {
+  a.textContent = (SPECIES[petState.species] || SPECIES.fox).emoji;
+});
 
   </script>
 </body>
