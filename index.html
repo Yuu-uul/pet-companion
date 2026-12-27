@@ -668,263 +668,410 @@ progress { flex: 1; height: 10px; }
 .birthday-row input:focus { border-color: #ff7675; }
 .birthday-row .small-btn { flex: none; padding: 6px 12px; }
 
+/* ===== v8：底部标签导航 + 紧凑首屏（减少来回滑动） ===== */
+body { padding: 14px 12px 98px; }
+h1 { font-size: 22px; margin-bottom: 8px; }
+.container { padding: 16px; }
+
+.tab-page { display: none; }
+.tab-page.active { display: block; animation: pageIn .22s ease; }
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pet-stage { height: 142px; margin-bottom: 10px; }
+.growth-panel { margin-bottom: 10px; padding: 8px 10px; }
+
+/* 状态条改三列：饱食度 / 心情值 / 能量值 一屏并排可见 */
+.status-panel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+  background: #faf6f2;
+  border-radius: 14px;
+  padding: 9px 11px;
+}
+.status-item {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  margin-bottom: 0;
+  font-size: 12px;
+}
+.status-label { display: flex; justify-content: space-between; align-items: baseline; color: #8a6a55; }
+.status-val { font-size: 13px; color: #e17055; }
+.status-panel progress { flex: none; width: 100%; height: 8px; }
+
+/* 首页内容再紧凑一点 */
+.tasks-panel { margin-bottom: 14px; }
+.task-item { padding: 6px 9px; margin-bottom: 5px; }
+.sync-panel { margin-bottom: 4px; }
+.sync-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sync-panel .sync-grid button { margin-bottom: 0; padding: 8px 2px; font-size: 12px; white-space: nowrap; }
+.sync-panel h3 { font-size: 14px; margin-bottom: 6px; }
+
+/* 底部悬浮标签栏 */
+.tabbar {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: calc(100% - 24px);
+  max-width: 420px;
+  display: flex;
+  gap: 2px;
+  padding: 6px;
+  background: rgba(255, 255, 255, .94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-radius: 18px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .16);
+  z-index: 50;
+}
+.tab-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0 5px;
+  border: none;
+  border-radius: 13px;
+  background: transparent;
+  color: #b2a49a;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+.tab-ico { font-size: 18px; line-height: 1.1; }
+.tab-btn.active { background: #fff2e8; color: #e17055; font-weight: bold; }
+.tab-btn:active { transform: scale(.96); }
+
+/* 桌面/宽屏时容器居中，标签栏仍贴底居中 */
+@media (min-width: 480px) {
+  .tabbar { bottom: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-page.active { animation: none; }
+}
+
+/* 「伙伴」页有新台词时的小红点 */
+.tab-btn { position: relative; }
+.tab-btn.has-news::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: calc(50% - 20px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff7675;
+  border: 1.5px solid #fff;
+}
+
 </style>
 </head>
 <body>
   <div class="container">
     <h1>🐾 毛球陪伴</h1>
 
-    <!-- 宠物展示区 -->
-    <div class="pet-stage">
-      <div id="pet" class="pet idle">🦊</div>
-      <div id="pet-bubble" class="bubble">我在这儿陪着你~</div>
-    </div>
+    <!-- ===================== 页面 1：伙伴（首屏：宠物 + 状态 + 任务） ===================== -->
+    <section class="tab-page active" data-page="home" id="page-home">
 
-    <!-- 成长面板：等级 / 称号 / 经验 / 连续陪伴 / 伙伴种类 -->
-    <div class="growth-panel">
-      <div class="growth-head">
-        <span id="growth-stage" class="stage-tag">幼崽期</span>
-        <span id="growth-level" class="level-tag">Lv.1 新手饲养员</span>
-        <span id="growth-streak" class="streak-tag">🌱 3 个任务全打卡即达标</span>
-      </div>
-      <div class="xp-bar" title="经验值"><i id="xp-fill" style="width:0%"></i></div>
-      <p id="xp-text" class="xp-text">0 / 60 XP</p>
-      <div class="species-row" id="species-row">
-        <button class="species-chip active" type="button" data-species="fox">🦊 狐狸</button>
-        <button class="species-chip" type="button" data-species="rabbit">🐰 兔子</button>
-        <button class="species-chip" type="button" data-species="tiger">🐯 老虎</button>
-        <button class="species-chip" type="button" data-species="bear">🐻 小熊</button>
-        <button class="species-chip" type="button" data-species="pig">🐷 小猪</button>
-      </div>
-    </div>
-
-    <!-- 状态面板 -->
-    <div class="status-panel">
-      <div class="status-item">
-        <span>饱食度</span>
-        <progress id="hunger-bar" max="100" value="70"></progress>
-      </div>
-      <div class="status-item">
-        <span>心情值</span>
-        <progress id="mood-bar" max="100" value="80"></progress>
-      </div>
-      <div class="status-item">
-        <span>能量值</span>
-        <progress id="energy-bar" max="100" value="60"></progress>
-      </div>
-    </div>
-
-    <!-- 食物拍照/上传 -->
-    <div class="food-panel">
-      <h3>🍽️ 拍照/上传食物</h3>
-      <input type="file" id="food-image-input" accept="image/*" capture="environment">
-      <button id="analyze-food-btn">让宠物吃这张食物</button>
-      <button id="manual-food-toggle" class="secondary-btn">✍️ 手动录入食物</button>
-
-      <div class="food-preview-box">
-        <img id="food-preview" alt="食物预览图">
-        <p id="food-result">还没有选择食物图片</p>
+      <!-- 宠物展示区 -->
+      <div class="pet-stage">
+        <div id="pet" class="pet idle">🦊</div>
+        <div id="pet-bubble" class="bubble">我在这儿陪着你~</div>
       </div>
 
-      <div id="recognition-card" class="recognition-card" hidden>
-        <div class="recognition-head">
-          <span>识别结果 · 可编辑</span>
-          <span id="total-calorie-chip" class="total-chip">0 kcal</span>
+      <!-- 成长面板：等级 / 称号 / 经验 / 连续达标 / 伙伴种类 -->
+      <div class="growth-panel">
+        <div class="growth-head">
+          <span id="growth-stage" class="stage-tag">幼崽期</span>
+          <span id="growth-level" class="level-tag">Lv.1 新手饲养员</span>
+          <span id="growth-streak" class="streak-tag">🌱 3 个任务全打卡即达标</span>
         </div>
-        <div id="food-items-list"></div>
-        <p id="recognition-note" class="recognition-note">* 可直接修改菜名、份量、热量和营养值，确认无误后点「确认记账」。</p>
-        <div class="recognition-actions">
-          <button id="confirm-diet-btn" class="primary-btn" type="button">✅ 确认记账</button>
-          <button id="clear-draft-btn" class="secondary-btn" type="button">清空</button>
+        <div class="xp-bar" title="经验值"><i id="xp-fill" style="width:0%"></i></div>
+        <p id="xp-text" class="xp-text">0 / 60 XP</p>
+        <div class="species-row" id="species-row">
+          <button class="species-chip active" type="button" data-species="fox">🦊 狐狸</button>
+          <button class="species-chip" type="button" data-species="rabbit">🐰 兔子</button>
+          <button class="species-chip" type="button" data-species="tiger">🐯 老虎</button>
+          <button class="species-chip" type="button" data-species="bear">🐻 小熊</button>
+          <button class="species-chip" type="button" data-species="pig">🐷 小猪</button>
         </div>
       </div>
 
-      <!-- 手动录入 + 本地食物库 -->
-      <div id="manual-food-panel" class="manual-panel" hidden>
-        <p class="hint-text"><b>🍚 本地食物库</b>：没配 AI 也能用，输入名称搜索即选，选中后可继续改再记账。</p>
-        <input type="text" id="foodlib-search" class="foodlib-search" placeholder="搜索：米饭 / 奶茶 / 鸡蛋 / 红烧肉" autocomplete="off">
-        <div id="foodlib-results"></div>
-
-        <p class="hint-text" style="margin-top:10px;"><b>✍️ 手动填一条</b>（只填名称和热量也行，营养值会按比例估算）：</p>
-        <div class="manual-row">
-          <input type="text" id="manual-name" placeholder="食物名，如：番茄炒蛋">
-          <input type="number" id="manual-cal" placeholder="热量 kcal" min="0" max="5000">
+      <!-- 状态面板：三列紧凑显示 -->
+      <div class="status-panel">
+        <div class="status-item">
+          <span class="status-label">饱食度 <b id="hunger-val" class="status-val">70</b></span>
+          <progress id="hunger-bar" max="100" value="70"></progress>
         </div>
-        <button id="manual-add-btn" class="secondary-btn" type="button">➕ 加入待确认清单</button>
-
-        <div id="fav-block">
-          <p class="fav-title">⭐ 我的常吃 <small>（确认记账后自动记住，可反复使用）</small></p>
-          <div class="quick-foods" id="my-foods"></div>
+        <div class="status-item">
+          <span class="status-label">心情值 <b id="mood-val" class="status-val">80</b></span>
+          <progress id="mood-bar" max="100" value="80"></progress>
         </div>
-      </div>
-      <datalist id="food-db-list"></datalist>
-    </div>
-
-    <!-- 今日饮食记录 -->
-    <div class="diet-panel">
-      <h3>📋 今日饮食 <span id="diet-total" class="diet-total">总计: 0 kcal</span></h3>
-      <div id="macro-rings" class="macro-rings"></div>
-      <div id="diet-list">
-        <p class="empty-tip">今天还没有记录哦</p>
-      </div>
-    </div>
-
-    <!-- 近 7 天热量趋势 -->
-    <div class="week-panel">
-      <h3>📈 近 7 天热量 <span id="week-achieved" class="week-achieved">近 7 天达标 0 天</span></h3>
-      <div id="week-chart" class="week-chart"></div>
-      <p class="week-tip">柱高是每天摄入热量，红虚线是目标；下方绿点表示当天三件小事全部打卡（达标日）。</p>
-    </div>
-
-    <!-- 每日小任务 -->
-    <div class="tasks-panel">
-      <h3>🎯 今日小任务 <span id="task-progress" class="task-progress">0/3</span></h3>
-      <div id="task-list"></div>
-    </div>
-
-    <!-- 成就徽章 -->
-    <div class="badges-panel">
-      <h3>🏅 成就徽章 <span id="badge-count" class="badge-count">0/4</span></h3>
-      <div id="badge-grid" class="badge-grid"></div>
-    </div>
-
-    <!-- 热量计算器 -->
-    <div class="calculator-panel">
-      <button id="toggle-calc-btn" class="secondary-btn">🧮 计算我的减脂热量目标</button>
-      <div id="calc-body" class="calc-body" hidden>
-        <div class="calc-row">
-          <label>性别</label>
-          <select id="calc-gender">
-            <option value="male">男</option>
-            <option value="female">女</option>
-          </select>
-        </div>
-        <div class="calc-row">
-          <label>年龄</label>
-          <input type="number" id="calc-age" placeholder="如: 18" min="10" max="100">
-        </div>
-        <div class="calc-row">
-          <label>身高 (cm)</label>
-          <input type="number" id="calc-height" placeholder="如: 175" min="100" max="250">
-        </div>
-        <div class="calc-row">
-          <label>体重 (kg)</label>
-          <input type="number" id="calc-weight" placeholder="如: 65" min="30" max="200" step="0.1">
-        </div>
-        <div class="calc-row">
-          <label>日常活动量</label>
-          <select id="calc-activity">
-            <option value="1.2">久坐 (几乎不运动)</option>
-            <option value="1.375">轻度 (每周运动1-3天)</option>
-            <option value="1.55">中度 (每周运动3-5天)</option>
-            <option value="1.725">高度 (每周运动6-7天)</option>
-          </select>
-        </div>
-        <button id="calc-btn" class="primary-btn">开始计算</button>
-
-        <div id="calc-result" class="calc-result" hidden>
-          <p>你的基础代谢 (BMR): <span id="res-bmr" class="highlight">0</span> kcal</p>
-          <p>每日总消耗 (TDEE): <span id="res-tdee" class="highlight">0</span> kcal</p>
-          <p class="fat-loss-tip">🔥 减脂建议摄入量: <span id="res-target" class="target">0</span> kcal/天</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- 聊天陪伴区 -->
-    <div class="chat-panel">
-      <h3>💬 和毛球聊天</h3>
-
-      <div id="chat-box" class="chat-box">
-        <div class="msg pet-msg">
-          <span class="avatar">🦊</span>
-          <span class="text">嗨，我是你的毛球，有什么想聊的都可以跟我说哦~</span>
+        <div class="status-item">
+          <span class="status-label">能量值 <b id="energy-val" class="status-val">60</b></span>
+          <progress id="energy-bar" max="100" value="60"></progress>
         </div>
       </div>
 
-      <div class="chat-input-row">
-        <input type="text" id="chat-input" placeholder="说点什么..." autocomplete="off">
-        <button id="chat-send-btn" class="primary-btn">发送</button>
+      <!-- 每日小任务 -->
+      <div class="tasks-panel">
+        <h3>🎯 今日小任务 <span id="task-progress" class="task-progress">0/3</span></h3>
+        <div id="task-list"></div>
       </div>
 
-      <div class="chat-actions">
-        <button id="voice-input-btn" class="secondary-btn">🎤 语音输入</button>
-        <button id="voice-toggle-btn" class="secondary-btn">🔊 语音：开</button>
-      </div>
-
-      <p id="voice-status" class="voice-status"></p>
-    </div>
-
-    <!-- AI 今日寄语 -->
-    <div class="ai-line-panel">
-      <h3>✨ 毛球的今日寄语</h3>
-      <p id="ai-line" class="ai-line">点一下按钮，我会结合你今天的饮食、任务和天气说句话~</p>
-      <p id="ai-line-meta" class="ai-line-meta"></p>
-      <button id="ai-line-btn" class="secondary-btn" type="button">✨ 帮我写一句</button>
-    </div>
-
-    <!-- 同步操作区 -->
-    <div class="sync-panel">
-      <h3>同步你的状态</h3>
-      <button data-action="eat">🍚 我在吃饭</button>
-      <button data-action="sleep">😴 我要睡觉</button>
-      <button data-action="study">📖 我在学习</button>
-      <button data-action="exercise">🏃 我在运动</button>
-    </div>
-
-    <!-- 环境信息 -->
-    <div class="env-panel">
-      <h3>你的环境</h3>
-      <p>📍 位置：<span id="location-text">获取中...</span></p>
-      <p id="location-acc" class="loc-acc"></p>
-      <p>🌡️ 温度：<span id="temp-text">获取中...</span></p>
-      <div id="env-egg" class="env-egg" hidden></div>
-      <div class="env-actions">
-        <button id="btn-relocate" class="small-btn">🎯 重新定位</button>
-        <button id="btn-city" class="small-btn">🏙️ 手动选城市</button>
-      </div>
-      <div class="birthday-row">
-        <label for="birthday-input">🎂 我的生日</label>
-        <input type="date" id="birthday-input">
-        <button id="birthday-save" class="small-btn" type="button">保存</button>
-      </div>
-      <div id="city-panel" class="city-panel" hidden>
-        <p class="hint-text">电脑浏览器通常只有 IP 粗定位，手动选择城市最准确，选好会自动记住。</p>
-        <div class="city-search">
-          <input type="text" id="city-input" placeholder="输入城市名，如：杭州">
-          <button id="city-search-btn" class="small-btn">搜索</button>
-        </div>
-        <div id="city-results"></div>
-        <div class="quick-cities">
-          <button class="chip-btn" data-city="北京">北京</button>
-          <button class="chip-btn" data-city="上海">上海</button>
-          <button class="chip-btn" data-city="广州">广州</button>
-          <button class="chip-btn" data-city="深圳">深圳</button>
-          <button class="chip-btn" data-city="杭州">杭州</button>
-          <button class="chip-btn" data-city="成都">成都</button>
+      <!-- 同步操作区 -->
+      <div class="sync-panel">
+        <h3>同步你的状态</h3>
+        <div class="sync-grid">
+          <button data-action="eat">🍚 吃饭</button>
+          <button data-action="sleep">😴 睡觉</button>
+          <button data-action="study">📖 学习</button>
+          <button data-action="exercise">🏃 运动</button>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- AI 识别设置 -->
-    <div class="settings-panel">
-      <button id="settings-toggle" class="secondary-btn">⚙️ AI 识别设置</button>
-      <div id="settings-body" class="settings-body" hidden>
-        <p class="hint-text"><b>推荐：</b>部署仓库中的 cloudflare-worker.js（免费），把 Worker 地址填在第一栏，API Key 保存在服务端不会泄露。</p>
-        <label>代理地址（Worker URL）</label>
-        <input type="url" id="proxy-url" placeholder="https://your-worker.your-subdomain.workers.dev">
-        <label>模型名（可选，默认 qwen3-vl-plus）</label>
-        <input type="text" id="model-name" placeholder="qwen3-vl-plus">
-        <label>文本模型（可选，默认 qwen-plus，用于台词与聊天）</label>
-        <input type="text" id="text-model" placeholder="qwen-plus">
-        <label class="check-row"><input type="checkbox" id="ai-chat-enable" checked> 聊天使用大模型（关闭则用本地规则回复）</label>
-        <label>本地直连 API Key（仅自己调试用，切勿提交到公开仓库）</label>
-        <input type="password" id="direct-key" placeholder="sk-...">
-        <p id="settings-status" class="hint-text"></p>
-        <button id="settings-save" class="secondary-btn">💾 保存设置</button>
+    <!-- ===================== 页面 2：饮食 ===================== -->
+    <section class="tab-page" data-page="food" id="page-food">
+
+      <!-- 食物拍照/上传 -->
+      <div class="food-panel">
+        <h3>🍽️ 拍照/上传食物</h3>
+        <input type="file" id="food-image-input" accept="image/*" capture="environment">
+        <button id="analyze-food-btn">让宠物吃这张食物</button>
+        <button id="manual-food-toggle" class="secondary-btn">✍️ 手动录入食物</button>
+
+        <div class="food-preview-box">
+          <img id="food-preview" alt="食物预览图">
+          <p id="food-result">还没有选择食物图片</p>
+        </div>
+
+        <div id="recognition-card" class="recognition-card" hidden>
+          <div class="recognition-head">
+            <span>识别结果 · 可编辑</span>
+            <span id="total-calorie-chip" class="total-chip">0 kcal</span>
+          </div>
+          <div id="food-items-list"></div>
+          <p id="recognition-note" class="recognition-note">* 可直接修改菜名、份量、热量和营养值，确认无误后点「确认记账」。</p>
+          <div class="recognition-actions">
+            <button id="confirm-diet-btn" class="primary-btn" type="button">✅ 确认记账</button>
+            <button id="clear-draft-btn" class="secondary-btn" type="button">清空</button>
+          </div>
+        </div>
+
+        <!-- 手动录入 + 本地食物库 -->
+        <div id="manual-food-panel" class="manual-panel" hidden>
+          <p class="hint-text"><b>🍚 本地食物库</b>：没配 AI 也能用，输入名称搜索即选，选中后可继续改再记账。</p>
+          <input type="text" id="foodlib-search" class="foodlib-search" placeholder="搜索：米饭 / 奶茶 / 鸡蛋 / 红烧肉" autocomplete="off">
+          <div id="foodlib-results"></div>
+
+          <p class="hint-text" style="margin-top:10px;"><b>✍️ 手动填一条</b>（只填名称和热量也行，营养值会按比例估算）：</p>
+          <div class="manual-row">
+            <input type="text" id="manual-name" placeholder="食物名，如：番茄炒蛋">
+            <input type="number" id="manual-cal" placeholder="热量 kcal" min="0" max="5000">
+          </div>
+          <button id="manual-add-btn" class="secondary-btn" type="button">➕ 加入待确认清单</button>
+
+          <div id="fav-block">
+            <p class="fav-title">⭐ 我的常吃 <small>（确认记账后自动记住，可反复使用）</small></p>
+            <div class="quick-foods" id="my-foods"></div>
+          </div>
+        </div>
+        <datalist id="food-db-list"></datalist>
       </div>
-    </div>
+
+      <!-- 今日饮食记录 -->
+      <div class="diet-panel">
+        <h3>📋 今日饮食 <span id="diet-total" class="diet-total">总计: 0 kcal</span></h3>
+        <div id="macro-rings" class="macro-rings"></div>
+        <div id="diet-list">
+          <p class="empty-tip">今天还没有记录哦</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 页面 3：成长 ===================== -->
+    <section class="tab-page" data-page="growth" id="page-growth">
+
+      <!-- 近 7 天热量趋势 -->
+      <div class="week-panel">
+        <h3>📈 近 7 天热量 <span id="week-achieved" class="week-achieved">近 7 天达标 0 天</span></h3>
+        <div id="week-chart" class="week-chart"></div>
+        <p class="week-tip">柱高是每天摄入热量，红虚线是目标；下方绿点表示当天三件小事全部打卡（达标日）。</p>
+      </div>
+
+      <!-- 成就徽章 -->
+      <div class="badges-panel">
+        <h3>🏅 成就徽章 <span id="badge-count" class="badge-count">0/4</span></h3>
+        <div id="badge-grid" class="badge-grid"></div>
+      </div>
+
+      <!-- 热量计算器 -->
+      <div class="calculator-panel">
+        <button id="toggle-calc-btn" class="secondary-btn">🧮 计算我的减脂热量目标</button>
+        <div id="calc-body" class="calc-body" hidden>
+          <div class="calc-row">
+            <label>性别</label>
+            <select id="calc-gender">
+              <option value="male">男</option>
+              <option value="female">女</option>
+            </select>
+          </div>
+          <div class="calc-row">
+            <label>年龄</label>
+            <input type="number" id="calc-age" placeholder="如: 18" min="10" max="100">
+          </div>
+          <div class="calc-row">
+            <label>身高 (cm)</label>
+            <input type="number" id="calc-height" placeholder="如: 175" min="100" max="250">
+          </div>
+          <div class="calc-row">
+            <label>体重 (kg)</label>
+            <input type="number" id="calc-weight" placeholder="如: 65" min="30" max="200" step="0.1">
+          </div>
+          <div class="calc-row">
+            <label>日常活动量</label>
+            <select id="calc-activity">
+              <option value="1.2">久坐 (几乎不运动)</option>
+              <option value="1.375">轻度 (每周运动1-3天)</option>
+              <option value="1.55">中度 (每周运动3-5天)</option>
+              <option value="1.725">高度 (每周运动6-7天)</option>
+            </select>
+          </div>
+          <button id="calc-btn" class="primary-btn">开始计算</button>
+
+          <div id="calc-result" class="calc-result" hidden>
+            <p>你的基础代谢 (BMR): <span id="res-bmr" class="highlight">0</span> kcal</p>
+            <p>每日总消耗 (TDEE): <span id="res-tdee" class="highlight">0</span> kcal</p>
+            <p class="fat-loss-tip">🔥 减脂建议摄入量: <span id="res-target" class="target">0</span> kcal/天</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 页面 4：聊天 ===================== -->
+    <section class="tab-page" data-page="chat" id="page-chat">
+
+      <!-- 聊天陪伴区 -->
+      <div class="chat-panel">
+        <h3>💬 和毛球聊天</h3>
+
+        <div id="chat-box" class="chat-box">
+          <div class="msg pet-msg">
+            <span class="avatar">🦊</span>
+            <span class="text">嗨，我是你的毛球，有什么想聊的都可以跟我说哦~</span>
+          </div>
+        </div>
+
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="说点什么..." autocomplete="off">
+          <button id="chat-send-btn" class="primary-btn">发送</button>
+        </div>
+
+        <div class="chat-actions">
+          <button id="voice-input-btn" class="secondary-btn">🎤 语音输入</button>
+          <button id="voice-toggle-btn" class="secondary-btn">🔊 语音：开</button>
+        </div>
+
+        <p id="voice-status" class="voice-status"></p>
+      </div>
+
+      <!-- AI 今日寄语 -->
+      <div class="ai-line-panel">
+        <h3>✨ 毛球的今日寄语</h3>
+        <p id="ai-line" class="ai-line">点一下按钮，我会结合你今天的饮食、任务和天气说句话~</p>
+        <p id="ai-line-meta" class="ai-line-meta"></p>
+        <button id="ai-line-btn" class="secondary-btn" type="button">✨ 帮我写一句</button>
+      </div>
+    </section>
+
+    <!-- ===================== 页面 5：我的（环境 + 设置） ===================== -->
+    <section class="tab-page" data-page="me" id="page-me">
+
+      <!-- 环境信息 -->
+      <div class="env-panel">
+        <h3>你的环境</h3>
+        <p>📍 位置：<span id="location-text">获取中...</span></p>
+        <p id="location-acc" class="loc-acc"></p>
+        <p>🌡️ 温度：<span id="temp-text">获取中...</span></p>
+        <div id="env-egg" class="env-egg" hidden></div>
+        <div class="env-actions">
+          <button id="btn-relocate" class="small-btn">🎯 重新定位</button>
+          <button id="btn-city" class="small-btn">🏙️ 手动选城市</button>
+        </div>
+        <div class="birthday-row">
+          <label for="birthday-input">🎂 我的生日</label>
+          <input type="date" id="birthday-input">
+          <button id="birthday-save" class="small-btn" type="button">保存</button>
+        </div>
+        <div id="city-panel" class="city-panel" hidden>
+          <p class="hint-text">电脑浏览器通常只有 IP 粗定位，手动选择城市最准确，选好会自动记住。</p>
+          <div class="city-search">
+            <input type="text" id="city-input" placeholder="输入城市名，如：杭州">
+            <button id="city-search-btn" class="small-btn">搜索</button>
+          </div>
+          <div id="city-results"></div>
+          <div class="quick-cities">
+            <button class="chip-btn" data-city="北京">北京</button>
+            <button class="chip-btn" data-city="上海">上海</button>
+            <button class="chip-btn" data-city="广州">广州</button>
+            <button class="chip-btn" data-city="深圳">深圳</button>
+            <button class="chip-btn" data-city="杭州">杭州</button>
+            <button class="chip-btn" data-city="成都">成都</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI 识别设置 -->
+      <div class="settings-panel">
+        <button id="settings-toggle" class="secondary-btn">⚙️ AI 识别设置</button>
+        <div id="settings-body" class="settings-body" hidden>
+          <p class="hint-text"><b>推荐：</b>部署仓库中的 cloudflare-worker.js（免费），把 Worker 地址填在第一栏，API Key 保存在服务端不会泄露。</p>
+          <label>代理地址（Worker URL）</label>
+          <input type="url" id="proxy-url" placeholder="https://your-worker.your-subdomain.workers.dev">
+          <label>模型名（可选，默认 qwen3-vl-plus）</label>
+          <input type="text" id="model-name" placeholder="qwen3-vl-plus">
+          <label>文本模型（可选，默认 qwen-plus，用于台词与聊天）</label>
+          <input type="text" id="text-model" placeholder="qwen-plus">
+          <label class="check-row"><input type="checkbox" id="ai-chat-enable" checked> 聊天使用大模型（关闭则用本地规则回复）</label>
+          <label>本地直连 API Key（仅自己调试用，切勿提交到公开仓库）</label>
+          <input type="password" id="direct-key" placeholder="sk-...">
+          <p id="settings-status" class="hint-text"></p>
+          <button id="settings-save" class="secondary-btn">💾 保存设置</button>
+        </div>
+      </div>
+    </section>
 
   </div>
+
+  <!-- 底部标签导航 -->
+  <nav class="tabbar" id="tabbar" aria-label="主导航">
+    <button class="tab-btn active" type="button" data-tab="home" aria-selected="true">
+      <span class="tab-ico">🐾</span><span class="tab-txt">伙伴</span>
+    </button>
+    <button class="tab-btn" type="button" data-tab="food" aria-selected="false">
+      <span class="tab-ico">🍽️</span><span class="tab-txt">饮食</span>
+    </button>
+    <button class="tab-btn" type="button" data-tab="growth" aria-selected="false">
+      <span class="tab-ico">🏅</span><span class="tab-txt">成长</span>
+    </button>
+    <button class="tab-btn" type="button" data-tab="chat" aria-selected="false">
+      <span class="tab-ico">💬</span><span class="tab-txt">聊天</span>
+    </button>
+    <button class="tab-btn" type="button" data-tab="me" aria-selected="false">
+      <span class="tab-ico">⚙️</span><span class="tab-txt">我的</span>
+    </button>
+  </nav>
+
   <script>
 // 本地中餐食物热量库（按常见份量估算）
 // 字段：name 名称 / unit 份量 / calories 热量(kcal) / protein 蛋白质(g) / carbs 碳水(g) / fat 脂肪(g)
@@ -1173,9 +1320,17 @@ function updateUI() {
   hungerBar.value = petState.hunger;
   moodBar.value = petState.mood;
   energyBar.value = petState.energy;
+  setStatusText('hunger-val', petState.hunger);
+  setStatusText('mood-val', petState.mood);
+  setStatusText('energy-val', petState.energy);
   petEl.className = 'pet ' + petState.mode;
   renderPet();
   renderGrowth();
+}
+
+function setStatusText(id, v) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = Math.round(Number(v) || 0);
 }
 
 function escapeHtml(s) {
@@ -2667,8 +2822,12 @@ function trySleepTask() {
 function openMealTask() {
   const panel = document.getElementById('manual-food-panel');
   if (panel) panel.hidden = false;
+  // 食物面板在「饮食」页，先切页再滚动
+  if (typeof window.switchTab === 'function') window.switchTab('food');
   const foodPanel = document.querySelector('.food-panel');
-  if (foodPanel && foodPanel.scrollIntoView) foodPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => {
+    if (foodPanel && foodPanel.scrollIntoView) foodPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 80);
   bubbleEl.textContent = '去记一餐吧，记完这格就打勾啦~';
 }
 
@@ -3426,6 +3585,55 @@ renderEnvEgg();
 document.querySelectorAll('.pet-msg .avatar').forEach(a => {
   a.textContent = (SPECIES[petState.species] || SPECIES.fox).emoji;
 });
+
+// ===================== 底部标签导航（v8） =====================
+(function initTabs() {
+  const tabs = document.querySelectorAll('.tab-btn');
+  const pages = document.querySelectorAll('.tab-page');
+  if (!tabs.length || !pages.length) return;
+
+  function switchTab(name, opts) {
+    let target = null;
+    pages.forEach(p => {
+      const on = p.dataset.page === name;
+      p.classList.toggle('active', on);
+      if (on) target = p;
+    });
+    if (!target) return;
+    tabs.forEach(b => {
+      const on = b.dataset.tab === name;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (name === 'home') {
+      const homeTab = document.querySelector('.tab-btn[data-tab="home"]');
+      if (homeTab) homeTab.classList.remove('has-news');
+    }
+    if (!opts || !opts.keepScroll) {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    }
+  }
+  window.switchTab = switchTab;
+
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      switchTab(btn.dataset.tab);
+    });
+  });
+
+  // 当前不在「伙伴」页时，宠物冒泡给底部 tab 加小红点提醒
+  const bubble = document.getElementById('pet-bubble');
+  const homeTab = document.querySelector('.tab-btn[data-tab="home"]');
+  const homePage = document.getElementById('page-home');
+  if (bubble && homeTab && homePage && typeof MutationObserver === 'function') {
+    new MutationObserver(() => {
+      if (!homePage.classList.contains('active') && bubble.textContent.trim()) {
+        homeTab.classList.add('has-news');
+      }
+    }).observe(bubble, { childList: true, characterData: true, subtree: true });
+  }
+})();
 
 </script>
 </body>
