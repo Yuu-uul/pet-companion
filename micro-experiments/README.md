@@ -10,7 +10,7 @@
 bash micro-experiments/run-all.sh
 ```
 
-每个实验目录内的 `verify.sh` 均可单独运行，并把真实执行输出写入该目录的 `evidence.txt`。
+每个实验目录内的 `verify.sh` 均可单独运行，并把真实执行输出写入该目录的 `evidence.txt`。实验说明统一使用 `notes.md`，不再为每个实验创建 README。
 
 ## 网站考核标准与微实验对照表
 
@@ -39,4 +39,4 @@ bash micro-experiments/run-all.sh
 
 ## 目录清理说明
 
-本地工作区核对结果：不存在超出上述 12 项标准的「多余微实验」目录；仓库原有 `index.html`、`script.js`、`style.css`、`AI-Pet/index.html` 均已保留未删改。
+目录整理后，应用入口保留在仓库根目录，早期原型位于 `prototypes/AI-Pet/`，12 个微实验位于本目录下。根目录只保留项目级 README，实验总索引使用本文件。

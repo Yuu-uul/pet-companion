@@ -1,0 +1,13 @@
+{
+  "name": "w01-run-crash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "W01 运行崩溃实验：依赖声明与自包含交付",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "broken": "node broken/app.js",
+    "start": "node fixed/app.js",
+    "verify": "bash verify.sh"
+  },
+  "dependencies": {}
+}

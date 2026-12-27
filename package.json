@@ -1,13 +1,13 @@
 {
-  "name": "w01-run-crash",
+  "name": "pet-companion",
   "version": "1.0.0",
   "private": true,
-  "description": "W01 运行崩溃实验：依赖声明与自包含交付",
+  "description": "零依赖的纯前端互动电子宠物应用",
   "engines": { "node": ">=18" },
   "scripts": {
-    "broken": "node broken/app.js",
-    "start": "node fixed/app.js",
-    "verify": "bash verify.sh"
+    "check": "node --check script.js",
+    "verify": "bash micro-experiments/run-all.sh",
+    "verify:blind": "bash micro-experiments/w12-blind-test/blind-test.sh"
   },
   "dependencies": {}
 }

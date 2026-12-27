@@ -15,7 +15,7 @@
 
 ## 4. 关键文件说明
 - `index.html` / `script.js` / `style.css`：应用主体，保持零第三方运行时依赖；
-- `AI-Pet/index.html`：早期原型，勿删除；
+- `prototypes/AI-Pet/index.html`：早期原型，勿删除；
 - `micro-experiments/`：12 个课程微实验，各目录独立可运行，不修改应用主体代码。
 
 ## 5. 运行与测试指令

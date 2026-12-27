@@ -6,8 +6,9 @@
 
 ## 提交前检查
 1. `node --check script.js`
-2. `bash micro-experiments/run-all.sh`
-3. 每条提交只解决一个明确意图（原子提交），提交信息格式：`feat|fix|docs|test|chore: 简明意图`
+2. `npm run verify`
+3. `bash micro-experiments/w12-blind-test/blind-test.sh`
+4. 每条提交只解决一个明确意图（原子提交），提交信息格式：`feat|fix|docs|test|chore: 简明意图`
 
 ## 三不原则（当前版本 v1.0）
 1. 不做云端账号与跨设备实时同步；

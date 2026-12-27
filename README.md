@@ -28,10 +28,13 @@ node --check script.js
 | `index.html` | 页面结构与交互入口 |
 | `script.js` | 宠物状态、饮食记录与交互逻辑 |
 | `style.css` | 页面样式 |
-| `AI-Pet/index.html` | 早期原型页面（保留） |
+| `prototypes/AI-Pet/index.html` | 早期原型页面（保留） |
 | `AGENTS.md` | AI 协作与接手约束（上下文控制面） |
 | `CONTRIBUTING.md` | 贡献与提交约定 |
 | `micro-experiments/` | 高职课程 12 个终端微实验成果与验证证据 |
+| `docs/` | 过程规则、交接资料与工程决策 |
+
+`prototypes/AI-Pet/` 仅作为早期原型归档，当前应用入口仍是根目录的 `index.html`。
 
 ## 工程验证
 
@@ -39,7 +42,7 @@ node --check script.js
 bash micro-experiments/run-all.sh
 ```
 
-详见 [微实验成果索引](micro-experiments/README.md)。
+详见 [微实验成果索引](micro-experiments/README.md)。每个实验目录使用 `notes.md` 保存说明，避免重复的 README 文件。
 
 ## 许可证
 
