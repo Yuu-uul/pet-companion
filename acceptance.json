@@ -1,0 +1,5 @@
+{
+  "input": [70, 80, 60],
+  "expected": { "count": 3, "sum": 210, "mean": 70, "max": 80, "min": 60 },
+  "invalidInputs": [[], "70,80,60", [70, null, 60]]
+}

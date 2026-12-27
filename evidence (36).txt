@@ -1,0 +1,42 @@
+=== W09 静默冲突与集成陷阱 2026-12-27 21:42:53 ===
+[1] 分支 A：修改默认参数 digits 2 -> 0
+[2] 分支 B：修改调用实参类型（数字 -> 字符串）
+[3] 自动三方合并
+合并冲突标记检查：0 个冲突文件
+[4] 运行集成测试暴露静默逻辑错误
+render(12.5) = {"explicit":"12.50","implicit":"13"}
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    explicit: '12.50',
++   implicit: '13'
+-   implicit: '12.50'
+  }
+
+    at Object.<anonymous> (/tmp/tmp.YdhnZQC3Vm/repo/test.js:3:8)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: { explicit: '12.50', implicit: '13' },
+  expected: { explicit: '12.50', implicit: '12.50' },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.3
+test_exit=1
+[5] 按 MR 审查清单拦截并修复
+PASS 集成断言全部通过
+PASS: MR 评审清单成功拦截自动合并无法发现的逻辑错误
+=== RESULT: PASS ===

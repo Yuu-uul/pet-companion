@@ -1,0 +1,15 @@
+=== W04 双分支方案决斗 2026-12-27 21:42:52 ===
+[1] 共同基线提交完成
+[2] 分支与基准对比
+--- feat/plan-a-regex ---
+PASS 5 cases; 1000 runs = 1.41 ms
+lines=7
+--- feat/plan-b-split ---
+PASS 5 cases; 1000 runs = 0.84 ms
+lines=12
+[3] 按预先标准取舍：两方案均正确，选择行数更少、无正则回溯风险的 split 方案
+幸存分支：
+* main
+PASS 5 cases; 1000 runs = 0.87 ms
+PASS: 优胜方案已合入主干，废弃分支已删除
+=== RESULT: PASS ===

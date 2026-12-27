@@ -1,0 +1,20 @@
+=== W06 多智能体并发污染灾难 2026-12-27 21:42:53 ===
+[1] 将两份并行 AI 补丁直接合入同一文件
+/tmp/tmp.VEAzZLc3Ae/polluted.js:10
+let total = 0;
+    ^
+
+SyntaxError: Identifier 'total' has already been declared
+    at wrapSafe (node:internal/modules/cjs/loader:1713:18)
+    at checkSyntax (node:internal/main/check_syntax:78:3)
+
+Node.js v22.22.3
+并发合并语法检查退出码=1
+并发重名冲突数=1
+[2] 串行任务拆解 + 单点审查版本
+PASS 串行版本 4/4 用例通过
+[3] 演示 git checkout -- <file> 丢弃脏修改
+[4] 对比结论
+并发：语法检查失败，重名冲突 1 处，需人工拆解返工
+串行：2 次范围锁定小任务 + 逐项审查，4/4 用例通过，零返工
+=== RESULT: PASS ===

@@ -1,0 +1,27 @@
+=== W12 跨环境盲测复现 2026-12-27 21:42:53 ===
+=== 纯净环境盲测：严格依据 README 起步 ===
+源仓库=/workspace/pet-companion
+干净目录=/tmp/tmp.tCiv70MGoi
+[步骤1] 检查 README 起步说明
+PASS: README 含快速起步
+[步骤2] 检查前端入口文件与脚本语法
+PASS: index.html 存在
+PASS: script.js 存在
+PASS: style.css 存在
+PASS: script.js 语法校验通过
+[步骤3] 检查开源合规与贡献文档
+PASS: LICENSE 存在
+PASS: CONTRIBUTING.md 存在
+PASS: AGENTS.md 存在
+[步骤4] 按 README 执行微实验抽样验证（避免与总入口递归）
+PASS: 纯净环境抽样验证退出码=0
+PASS: 拦截非法输入 [70,null,60]
+=== RESULT: PASS ===
+PASS: 回归测试成功戳破虚假修复，真实修复全绿
+=== RESULT: PASS ===
+盲测卡点数=0
+[文档修复记录]
+| B1 | 原仓库无 `README.md`，无法得知入口文件与运行方式 | 新同伴无法启动 | 新增根目录 `README.md`，补齐快速起步、功能说明与验证命令 |
+| B2 | 原仓库无 `LICENSE`，开源资产化与依赖合规无法判断 | 他人不敢复用与贡献 | 新增 MIT `LICENSE`，并说明零第三方运行时依赖 |
+| B3 | 原仓库无 `CONTRIBUTING.md` 与 `AGENTS.md` | 协作与 AI 接手无统一约定 | 新增贡献指南与上下文控制面文件 |
+=== RESULT: PASS ===

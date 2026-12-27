@@ -1,0 +1,35 @@
+=== W01 运行崩溃实验验证 2026-12-27 21:42:52 ===
+[1] 干净环境复现未声明依赖崩溃
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+
+Error: Cannot find module 'lodash'
+Require stack:
+- /workspace/pet-companion/micro-experiments/w01-run-crash/broken/app.js
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at Object.<anonymous> (/workspace/pet-companion/micro-experiments/w01-run-crash/broken/app.js:2:11)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/workspace/pet-companion/micro-experiments/w01-run-crash/broken/app.js'
+  ]
+}
+
+Node.js v22.22.3
+broken_exit=1
+[2] 零 node_modules 环境运行修复版并与验收契约比对
+{"count":3,"sum":210,"mean":70,"max":80,"min":60}
+PASS: 输出与最小验收契约一致
+[3] 验证非法输入被契约校验拦截
+PASS: 拦截非法输入 []
+PASS: 拦截非法输入 "70,80,60"
+PASS: 拦截非法输入 [70,null,60]
+=== RESULT: PASS ===

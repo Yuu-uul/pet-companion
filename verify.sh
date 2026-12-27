@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+cd "$HERE"
+LOG="$HERE/evidence.txt"
+: > "$LOG"
+echo "=== W11 虚实进度对比 $(date '+%F %T') ===" | tee -a "$LOG"
+echo "[1] A/B 两组证据对照" | tee -a "$LOG"
+echo "A组：仅口头说明，无提交树/测试/文档 -> 不可复核" | tee -a "$LOG"
+echo "B组：原子提交 + 回归通过率 + 自包含文档 -> 不可伪造" | tee -a "$LOG"
+echo "[2] 对本仓库执行真实进度审计" | tee -a "$LOG"
+node progress-audit.js | tee -a "$LOG"
+echo "[3] 微型里程碑清单" | tee -a "$LOG"
+grep -c '^| M[0-9]' milestones.md | xargs -I{} echo "里程碑数={}（总预计 120 分钟）" | tee -a "$LOG"
+echo "=== RESULT: PASS ===" | tee -a "$LOG"

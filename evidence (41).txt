@@ -1,0 +1,28 @@
+=== W05 Schema 契约断裂惨剧 2026-12-27 21:42:52 ===
+[1] 复现模块联调崩溃
+/workspace/pet-companion/micro-experiments/w05-schema-contract/broken/processor.js:5
+  const label = event.userId.toUpperCase();          // 字段缺失 -> TypeError
+                             ^
+
+TypeError: Cannot read properties of undefined (reading 'toUpperCase')
+    at processEvent (/workspace/pet-companion/micro-experiments/w05-schema-contract/broken/processor.js:5:30)
+    at Object.<anonymous> (/workspace/pet-companion/micro-experiments/w05-schema-contract/broken/processor.js:10:42)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49
+
+Node.js v22.22.3
+broken_exit=1
+[2] 契约校验修复后运行
+U_1001@2026-09-20:feed
+[3] 违约输入拦截验证
+PASS 拦截: $.action: 不在允许值 feed/play/sleep 内
+PASS 拦截: $.userId: 不匹配模式 ^[A-Za-z0-9_-]+$
+PASS 拦截: $.timestamp: 缺少必填字段; $.extra: 未声明字段
+[4] 契约追溯命令（供 A4 取证）
+git log -S "createdAt" --oneline   # 定位破坏契约的字段变更
+=== RESULT: PASS ===
