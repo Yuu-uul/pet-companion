@@ -1108,6 +1108,19 @@ window.FOOD_DB = [
   { name: '燕麦粥', unit: '一碗', calories: 190, protein: 7, carbs: 32, fat: 4, emoji: '🥣', alias: ['燕麦'] },
   { name: '吐司面包', unit: '2片', calories: 300, protein: 10, carbs: 52, fat: 5, emoji: '🍞', alias: ['面包', '吐司'] },
   { name: '全麦面包', unit: '2片', calories: 240, protein: 10, carbs: 44, fat: 3.5, emoji: '🍞' },
+  // —— 面包 / 烘焙（按常见小包装 1 个估算，包装类可参考营养表）——
+  { name: '豪士藜麦面包', unit: '1个(45g)', calories: 150, protein: 5, carbs: 21, fat: 5.5, emoji: '🍞', alias: ['豪士面包', '豪士藜麦吐司', '藜麦面包'] },
+  { name: '豪士乳酸菌小面包', unit: '1个(25g)', calories: 95, protein: 2.5, carbs: 13, fat: 3.7, emoji: '🍞', alias: ['豪士小面包', '乳酸菌面包'] },
+  { name: '盼盼小面包', unit: '1个(20g)', calories: 70, protein: 1.2, carbs: 10.5, fat: 2.5, emoji: '🍞', alias: ['盼盼', '盼盼法式小面包', '法式小面包'] },
+  { name: '达利园法式软面包', unit: '1个(30g)', calories: 105, protein: 2, carbs: 17, fat: 3.2, emoji: '🍞', alias: ['达利园', '法式软面包', '软面包'] },
+  { name: '手撕面包', unit: '1个(60g)', calories: 210, protein: 5, carbs: 30, fat: 8, emoji: '🍞' },
+  { name: '牛角包', unit: '1个(60g)', calories: 245, protein: 5, carbs: 26, fat: 13, emoji: '🥐', alias: ['可颂', '羊角包', '牛角面包'] },
+  { name: '奶油面包', unit: '1个(90g)', calories: 310, protein: 6, carbs: 40, fat: 14, emoji: '🍞' },
+  { name: '菠萝包', unit: '1个(90g)', calories: 320, protein: 6, carbs: 44, fat: 13, emoji: '🍞', alias: ['菠萝油', '菠萝面包'] },
+  { name: '红豆面包', unit: '1个(90g)', calories: 270, protein: 6.5, carbs: 46, fat: 6, emoji: '🍞', alias: ['豆沙面包', '红豆包'] },
+  { name: '肉松面包', unit: '1个(90g)', calories: 310, protein: 9, carbs: 36, fat: 14, emoji: '🍞', alias: ['肉松包'] },
+  { name: '贝果', unit: '1个(90g)', calories: 230, protein: 9, carbs: 45, fat: 1.5, emoji: '🍞', alias: ['bagel', '贝果面包'] },
+  { name: '全麦欧包', unit: '1个(100g)', calories: 250, protein: 9, carbs: 46, fat: 3, emoji: '🍞', alias: ['欧包'] },
   { name: '三明治', unit: '一个', calories: 320, protein: 14, carbs: 38, fat: 12, emoji: '🥪' },
   { name: '蛋炒饭', unit: '一份', calories: 550, protein: 14, carbs: 75, fat: 20, emoji: '🍚', alias: ['炒饭'] },
   { name: '番茄鸡蛋盖饭', unit: '一份', calories: 520, protein: 18, carbs: 68, fat: 18, emoji: '🍛' },
@@ -1351,6 +1364,11 @@ const foodRules = [
   { name: '鸡胸肉', keywords: ['鸡胸', 'chicken'], calories: 165, emoji: '🍗' },
   { name: '杂粮饭', keywords: ['杂粮', '糙米'], calories: 180, emoji: '🍚' },
   { name: '米饭', keywords: ['米饭', '饭', 'rice'], calories: 200, emoji: '🍚' },
+  { name: '豪士乳酸菌小面包', keywords: ['乳酸菌', '豪士小面包'], calories: 95, protein: 2.5, carbs: 13, fat: 3.7, emoji: '🍞' },
+  { name: '豪士藜麦面包', keywords: ['豪士', '藜麦面包'], calories: 150, protein: 5, carbs: 21, fat: 5.5, emoji: '🍞' },
+  { name: '盼盼小面包', keywords: ['盼盼'], calories: 70, protein: 1.2, carbs: 10.5, fat: 2.5, emoji: '🍞' },
+  { name: '法式软面包', keywords: ['软面包', '小面包', '达利园'], calories: 105, protein: 2, carbs: 17, fat: 3.2, emoji: '🍞' },
+  { name: '面包', keywords: ['面包', '吐司', 'bread', '可颂', '牛角', '贝果'], calories: 280, protein: 8, carbs: 44, fat: 8, emoji: '🍞' },
   { name: '面条', keywords: ['面', '粉', 'noodle'], calories: 280, emoji: '🍜' },
   { name: '汉堡', keywords: ['汉堡', 'burger'], calories: 450, emoji: '🍔' },
   { name: '披萨', keywords: ['披萨', 'pizza'], calories: 500, emoji: '🍕' },
@@ -1831,7 +1849,15 @@ analyzeFoodBtn.addEventListener('click', async () => {
       const food = estimateFood(selectedFoodImage.name);
       if (food.name !== '未知食物') {
         setDraft(
-          [{ name: food.name, portion: '按文件名估算', calories: food.calories, confidence: 0.6 }],
+          [{
+            name: food.name,
+            portion: food.portion || '按文件名估算',
+            calories: food.calories,
+            protein: food.protein,
+            carbs: food.carbs,
+            fat: food.fat,
+            confidence: 0.6
+          }],
           '⚠️ 尚未配置 AI 识别服务，本次按文件名关键词估算。可在「⚙️ AI 识别设置」中配置，或改用下方本地食物库。'
         );
         foodResult.textContent = '请核对下方的估算结果，可修改后点「确认记账」。';
@@ -1912,10 +1938,10 @@ function renderFoodLib(query) {
   if (!box) return;
   const q = String(query || '').trim();
   if (!q) {
-    box.innerHTML = '<p class="hint-text">共 ' + FOOD_LIB.length + ' 条常见中餐（按一碗/一个/一杯等份量估算），输入名称即可搜索。</p>';
+    box.innerHTML = '<p class="hint-text">共 ' + FOOD_LIB.length + ' 条常见食物（按一碗/一个/一杯/一包等份量估算），输入名称即可搜索。</p>';
     return;
   }
-  const hits = FOOD_LIB.filter(f => f.name.includes(q) || (f.alias || []).some(a => a.includes(q))).slice(0, 12);
+  const hits = FOOD_LIB.filter(f => f.name.includes(q) || (f.alias || []).some(a => a.includes(q))).slice(0, 20);
   if (!hits.length) {
     box.innerHTML = '<p class="hint-text">食物库里没找到「' + escapeHtml(q) + '」，可以用上面的手动填写。</p>';
     return;
