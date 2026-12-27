@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的同步电子宠物</title>
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  background: linear-gradient(135deg, #ffeaa7, #fab1a0);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  color: #2d3436;
+}
+
+.container {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+
+h1 { text-align: center; margin-bottom: 20px; color: #e17055; }
+h3 { margin-bottom: 10px; color: #636e72; font-size: 16px; }
+
+/* ===== 宠物区 ===== */
+.pet-stage {
+  position: relative;
+  height: 160px;
+  background: linear-gradient(180deg, #e8f5e9, #fff8e1);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.pet {
+  font-size: 80px;
+  transition: transform 0.3s;
+  cursor: pointer;
+  user-select: none;
+}
+
+.pet.idle { animation: breathe 3s ease-in-out infinite; }
+.pet.eating { animation: chewing 0.6s ease-in-out infinite; }
+.pet.sleeping { filter: grayscale(0.5) brightness(0.9); animation: sleeping 4s ease-in-out infinite; }
+.pet.happy { animation: jump 0.7s ease; }
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.06) rotate(-3deg); }
+}
+@keyframes chewing {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(6px) rotate(-10deg); }
+  75% { transform: translateY(6px) rotate(10deg); }
+}
+@keyframes sleeping {
+  0%, 100% { transform: scale(1) rotate(-8deg); }
+  50% { transform: scale(0.96) rotate(-8deg); }
+}
+@keyframes jump {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-24px) scale(1.1); }
+  70% { transform: translateY(0) scale(0.95); }
+}
+
+.bubble {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-size: 13px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  max-width: 180px;
+}
+
+/* ===== 状态条 ===== */
+.status-panel { margin-bottom: 20px; }
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+progress { flex: 1; height: 10px; }
+
+/* ===== 通用面板 ===== */
+.food-panel, .diet-panel, .calculator-panel, .chat-panel, .sync-panel, .env-panel {
+  margin-bottom: 20px;
+}
+
+#food-image-input, #analyze-food-btn, .sync-panel button,
+.secondary-btn, .primary-btn {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 8px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+#food-image-input { background: #f1f2f6; padding: 8px; font-size: 13px; }
+
+#analyze-food-btn, .primary-btn {
+  background: #ff7675;
+  color: #fff;
+  font-weight: bold;
+}
+#analyze-food-btn:disabled { opacity: 0.6; cursor: wait; }
+
+.sync-panel button { background: #74b9ff; color: #fff; }
+
+.secondary-btn { background: #f1f2f6; color: #636e72; font-size: 14px; }
+
+#analyze-food-btn:active, .sync-panel button:active,
+.secondary-btn:active, .primary-btn:active { transform: scale(0.97); }
+
+/* ===== 食物预览 ===== */
+.food-preview-box { margin-top: 10px; text-align: center; }
+#food-preview {
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: none;
+  margin-bottom: 8px;
+}
+#food-result { font-size: 14px; line-height: 1.6; }
+
+/* ===== 识别结果卡片 ===== */
+.recognition-card {
+  margin-top: 12px;
+  background: #fff9f5;
+  border: 1px solid #ffe0d2;
+  border-radius: 12px;
+  padding: 12px;
+}
+.recognition-card[hidden], .calc-body[hidden], .calc-result[hidden] { display: none; }
+
+.recognition-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  font-weight: bold;
+  color: #e17055;
+  margin-bottom: 8px;
+}
+.total-chip {
+  background: #ff7675;
+  color: #fff;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 13px;
+}
+.food-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px dashed #f5d5c6;
+  font-size: 13px;
+}
+.food-item:last-child { border-bottom: none; }
+.food-item .cal { color: #e17055; font-weight: bold; white-space: nowrap; }
+.recognition-note { margin-top: 8px; font-size: 11px; color: #999; line-height: 1.5; }
+
+/* ===== 今日饮食 ===== */
+.diet-total { float: right; font-size: 13px; color: #e17055; font-weight: bold; }
+.diet-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid #f1f2f6;
+  font-size: 13px;
+}
+.diet-item:last-child { border-bottom: none; }
+.diet-item .cal { color: #e17055; font-weight: bold; }
+.empty-tip { font-size: 13px; color: #999; text-align: center; padding: 10px 0; }
+
+/* ===== 热量计算器 ===== */
+.calc-body {
+  margin-top: 10px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  border: 1px solid #eee;
+}
+.calc-row { margin-bottom: 12px; }
+.calc-row label {
+  display: block;
+  font-size: 13px;
+  color: #636e72;
+  margin-bottom: 5px;
+}
+.calc-row input, .calc-row select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #dfe6e9;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+}
+.calc-row input:focus, .calc-row select:focus { border-color: #ff7675; }
+
+.calc-result {
+  margin-top: 15px;
+  padding: 12px;
+  background: #fff0e8;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.calc-result .highlight { font-weight: bold; color: #e17055; }
+.calc-result .fat-loss-tip {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #ffb8a0;
+  font-weight: bold;
+}
+.calc-result .target { color: #d63031; font-size: 16px; }
+
+/* ===== 聊天陪伴 ===== */
+.chat-box {
+  height: 220px;
+  overflow-y: auto;
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.msg {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  max-width: 88%;
+  animation: msgIn 0.3s ease;
+}
+
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.msg .avatar { font-size: 22px; flex-shrink: 0; }
+
+.msg .text {
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.pet-msg { align-self: flex-start; }
+.pet-msg .text {
+  background: #fff;
+  border: 1px solid #ffe0d2;
+  border-top-left-radius: 4px;
+  color: #2d3436;
+}
+
+.user-msg {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+.user-msg .avatar { display: none; }
+.user-msg .text {
+  background: #74b9ff;
+  color: #fff;
+  border-top-right-radius: 4px;
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+#chat-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #dfe6e9;
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+}
+#chat-input:focus { border-color: #ff7675; }
+
+#chat-send-btn {
+  width: auto;
+  padding: 10px 18px;
+  margin: 0;
+}
+
+.chat-actions { display: flex; gap: 8px; }
+.chat-actions .secondary-btn { margin-bottom: 0; }
+
+#voice-input-btn.listening {
+  background: #ff7675;
+  color: #fff;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.voice-status {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #999;
+  text-align: center;
+  min-height: 16px;
+}
+
+/* ===== 环境 ===== */
+.env-panel p { font-size: 14px; margin-bottom: 6px; }
+
+/* ===== 手动录入 / 设置 / 定位增强（v2 新增） ===== */
+.hint-text { font-size: 12px; color: #999; line-height: 1.6; }
+
+.manual-panel {
+  margin-top: 10px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 12px;
+}
+.manual-panel[hidden], .city-panel[hidden], .settings-body[hidden] { display: none; }
+
+.quick-foods, .quick-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.chip-btn {
+  width: auto;
+  padding: 5px 10px;
+  margin: 0;
+  border: none;
+  border-radius: 999px;
+  background: #ffeaa7;
+  color: #8a5a2b;
+  font-size: 12px;
+  cursor: pointer;
+}
+.chip-btn:active { transform: scale(0.96); }
+
+.manual-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.manual-row input,
+.city-search input,
+.settings-body input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #dfe6e9;
+  border-radius: 8px;
+  font-size: 13px;
+  outline: none;
+}
+.manual-row input:focus,
+.city-search input:focus,
+.settings-body input:focus { border-color: #ff7675; }
+
+.food-item .portion { color: #999; font-size: 11px; }
+
+.loc-acc { font-size: 12px; color: #999; line-height: 1.5; }
+.warn-text { color: #e67e22 !important; }
+
+.env-actions { display: flex; gap: 8px; margin-top: 8px; }
+.small-btn {
+  width: auto;
+  flex: 1;
+  padding: 7px 10px;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: #ffeaa7;
+  color: #8a5a2b;
+  font-size: 12px;
+  cursor: pointer;
+}
+.city-panel {
+  margin-top: 10px;
+  padding: 10px;
+  background: #f8f9fa;
+  border-radius: 10px;
+}
+.city-search { display: flex; gap: 8px; margin-bottom: 6px; }
+.city-item {
+  padding: 7px 8px;
+  font-size: 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+}
+.city-item:hover { background: #fff0e8; }
+.city-item small { color: #999; font-size: 11px; }
+
+.settings-panel { margin-bottom: 4px; }
+.settings-body {
+  margin-top: 8px;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 12px;
+}
+.settings-body label {
+  display: block;
+  font-size: 12px;
+  color: #636e72;
+  margin: 10px 0 4px;
+}
+.settings-body input { width: 100%; }
+.settings-body .secondary-btn { margin-top: 10px; margin-bottom: 0; }
+
+/* ===== 可编辑识别结果 ===== */
+.food-item.editing { display: block; padding: 10px 0; }
+.fi-main { display: flex; align-items: center; gap: 6px; }
+.fi-emoji { font-size: 18px; }
+.fi-name { flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid #f0d4c4; border-radius: 8px; font-size: 13px; outline: none; background: #fff; }
+.fi-name:focus { border-color: #ff7675; }
+.fi-del { width: 24px; height: 24px; flex: none; border: none; border-radius: 50%; background: #ffe3e3; color: #d63031; font-size: 11px; cursor: pointer; line-height: 1; padding: 0; }
+.fi-grid { display: flex; gap: 6px; margin-top: 6px; }
+.fi-grid label { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 10px; color: #b2bec3; gap: 2px; }
+.fi-grid input { width: 100%; padding: 5px 6px; border: 1px solid #f1e3d9; border-radius: 6px; font-size: 12px; outline: none; background: #fff; }
+.fi-grid input:focus { border-color: #ff7675; }
+.recognition-actions { display: flex; gap: 8px; margin-top: 10px; }
+.recognition-actions button { flex: 1; margin-bottom: 0; padding: 9px; font-size: 14px; }
+.recognition-actions #clear-draft-btn { flex: 0 0 78px; }
+
+/* ===== 本地食物库 / 我的常吃 ===== */
+.foodlib-search { width: 100%; padding: 8px 10px; border: 1px solid #dfe6e9; border-radius: 8px; font-size: 13px; outline: none; margin-top: 6px; }
+.foodlib-search:focus { border-color: #ff7675; }
+#foodlib-results { margin-top: 6px; max-height: 210px; overflow-y: auto; }
+.lib-item { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; text-align: left; background: #fff; border: 1px solid #f3e7df; border-radius: 8px; padding: 6px 8px; margin-bottom: 5px; cursor: pointer; font-size: 12px; color: #2d3436; }
+.lib-item:hover { background: #fff5ef; }
+.lib-item .lib-name small { color: #999; font-size: 10px; }
+.lib-item .lib-meta { color: #e17055; font-size: 10px; white-space: nowrap; }
+.fav-title { font-size: 12px; color: #636e72; margin: 12px 0 6px; font-weight: bold; }
+.fav-title small { font-weight: normal; color: #b2bec3; font-size: 10px; }
+.diet-macro { color: #b2bec3; font-size: 10px; }
+
+/* ===== 营养三维进度环 ===== */
+.macro-rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 12px; text-align: center; }
+.macro-ring { display: flex; flex-direction: column; align-items: center; }
+.ring-wrap { position: relative; width: 58px; height: 58px; }
+.ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+.ring-bg { fill: none; stroke: #f1ece8; stroke-width: 5; }
+.ring-fg { fill: none; stroke-width: 5; stroke-linecap: round; transition: stroke-dasharray .35s ease; }
+.ring-fg.p { stroke: #ff7675; }
+.ring-fg.c { stroke: #fdcb6e; }
+.ring-fg.f { stroke: #74b9ff; }
+.ring-wrap b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #2d3436; }
+.ring-wrap b small { font-size: 9px; color: #999; font-weight: normal; margin-left: 1px; }
+.ring-label { font-size: 11px; color: #636e72; margin-top: 2px; }
+.ring-num { font-size: 10px; color: #b2bec3; }
+.rings-tip { grid-column: 1 / -1; font-size: 10px; color: #b2bec3; line-height: 1.5; margin-top: 2px; }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🦊 小狐狸陪伴</h1>
+
+    <!-- 宠物展示区 -->
+    <div class="pet-stage">
+      <div id="pet" class="pet idle">🦊</div>
+      <div id="pet-bubble" class="bubble">我在这儿陪着你~</div>
+    </div>
+
+    <!-- 状态面板 -->
+    <div class="status-panel">
+      <div class="status-item">
+        <span>饱食度</span>
+        <progress id="hunger-bar" max="100" value="70"></progress>
+      </div>
+      <div class="status-item">
+        <span>心情值</span>
+        <progress id="mood-bar" max="100" value="80"></progress>
+      </div>
+      <div class="status-item">
+        <span>能量值</span>
+        <progress id="energy-bar" max="100" value="60"></progress>
+      </div>
+    </div>
+
+    <!-- 食物拍照/上传 -->
+    <div class="food-panel">
+      <h3>🍽️ 拍照/上传食物</h3>
+      <input type="file" id="food-image-input" accept="image/*" capture="environment">
+      <button id="analyze-food-btn">让宠物吃这张食物</button>
+      <button id="manual-food-toggle" class="secondary-btn">✍️ 手动录入食物</button>
+
+      <div class="food-preview-box">
+        <img id="food-preview" alt="食物预览图">
+        <p id="food-result">还没有选择食物图片</p>
+      </div>
+
+      <div id="recognition-card" class="recognition-card" hidden>
+        <div class="recognition-head">
+          <span>识别结果 · 可编辑</span>
+          <span id="total-calorie-chip" class="total-chip">0 kcal</span>
+        </div>
+        <div id="food-items-list"></div>
+        <p id="recognition-note" class="recognition-note">* 可直接修改菜名、份量、热量和营养值，确认无误后点「确认记账」。</p>
+        <div class="recognition-actions">
+          <button id="confirm-diet-btn" class="primary-btn" type="button">✅ 确认记账</button>
+          <button id="clear-draft-btn" class="secondary-btn" type="button">清空</button>
+        </div>
+      </div>
+
+      <!-- 手动录入 + 本地食物库 -->
+      <div id="manual-food-panel" class="manual-panel" hidden>
+        <p class="hint-text"><b>🍚 本地食物库</b>：没配 AI 也能用，输入名称搜索即选，选中后可继续改再记账。</p>
+        <input type="text" id="foodlib-search" class="foodlib-search" placeholder="搜索：米饭 / 奶茶 / 鸡蛋 / 红烧肉" autocomplete="off">
+        <div id="foodlib-results"></div>
+
+        <p class="hint-text" style="margin-top:10px;"><b>✍️ 手动填一条</b>（只填名称和热量也行，营养值会按比例估算）：</p>
+        <div class="manual-row">
+          <input type="text" id="manual-name" placeholder="食物名，如：番茄炒蛋">
+          <input type="number" id="manual-cal" placeholder="热量 kcal" min="0" max="5000">
+        </div>
+        <button id="manual-add-btn" class="secondary-btn" type="button">➕ 加入待确认清单</button>
+
+        <div id="fav-block">
+          <p class="fav-title">⭐ 我的常吃 <small>（确认记账后自动记住，可反复使用）</small></p>
+          <div class="quick-foods" id="my-foods"></div>
+        </div>
+      </div>
+      <datalist id="food-db-list"></datalist>
+    </div>
+
+    <!-- 今日饮食记录 -->
+    <div class="diet-panel">
+      <h3>📋 今日饮食 <span id="diet-total" class="diet-total">总计: 0 kcal</span></h3>
+      <div id="macro-rings" class="macro-rings"></div>
+      <div id="diet-list">
+        <p class="empty-tip">今天还没有记录哦</p>
+      </div>
+    </div>
+
+    <!-- 热量计算器 -->
+    <div class="calculator-panel">
+      <button id="toggle-calc-btn" class="secondary-btn">🧮 计算我的减脂热量目标</button>
+      <div id="calc-body" class="calc-body" hidden>
+        <div class="calc-row">
+          <label>性别</label>
+          <select id="calc-gender">
+            <option value="male">男</option>
+            <option value="female">女</option>
+          </select>
+        </div>
+        <div class="calc-row">
+          <label>年龄</label>
+          <input type="number" id="calc-age" placeholder="如: 18" min="10" max="100">
+        </div>
+        <div class="calc-row">
+          <label>身高 (cm)</label>
+          <input type="number" id="calc-height" placeholder="如: 175" min="100" max="250">
+        </div>
+        <div class="calc-row">
+          <label>体重 (kg)</label>
+          <input type="number" id="calc-weight" placeholder="如: 65" min="30" max="200" step="0.1">
+        </div>
+        <div class="calc-row">
+          <label>日常活动量</label>
+          <select id="calc-activity">
+            <option value="1.2">久坐 (几乎不运动)</option>
+            <option value="1.375">轻度 (每周运动1-3天)</option>
+            <option value="1.55">中度 (每周运动3-5天)</option>
+            <option value="1.725">高度 (每周运动6-7天)</option>
+          </select>
+        </div>
+        <button id="calc-btn" class="primary-btn">开始计算</button>
+
+        <div id="calc-result" class="calc-result" hidden>
+          <p>你的基础代谢 (BMR): <span id="res-bmr" class="highlight">0</span> kcal</p>
+          <p>每日总消耗 (TDEE): <span id="res-tdee" class="highlight">0</span> kcal</p>
+          <p class="fat-loss-tip">🔥 减脂建议摄入量: <span id="res-target" class="target">0</span> kcal/天</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 聊天陪伴区 -->
+    <div class="chat-panel">
+      <h3>💬 和小狐狸聊天</h3>
+
+      <div id="chat-box" class="chat-box">
+        <div class="msg pet-msg">
+          <span class="avatar">🦊</span>
+          <span class="text">嗨，我是小狐狸，有什么想聊的都可以跟我说哦~</span>
+        </div>
+      </div>
+
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="说点什么..." autocomplete="off">
+        <button id="chat-send-btn" class="primary-btn">发送</button>
+      </div>
+
+      <div class="chat-actions">
+        <button id="voice-input-btn" class="secondary-btn">🎤 语音输入</button>
+        <button id="voice-toggle-btn" class="secondary-btn">🔊 语音：开</button>
+      </div>
+
+      <p id="voice-status" class="voice-status"></p>
+    </div>
+
+    <!-- 同步操作区 -->
+    <div class="sync-panel">
+      <h3>同步你的状态</h3>
+      <button data-action="eat">🍚 我在吃饭</button>
+      <button data-action="sleep">😴 我要睡觉</button>
+      <button data-action="study">📖 我在学习</button>
+      <button data-action="exercise">🏃 我在运动</button>
+    </div>
+
+    <!-- 环境信息 -->
+    <div class="env-panel">
+      <h3>你的环境</h3>
+      <p>📍 位置：<span id="location-text">获取中...</span></p>
+      <p id="location-acc" class="loc-acc"></p>
+      <p>🌡️ 温度：<span id="temp-text">获取中...</span></p>
+      <div class="env-actions">
+        <button id="btn-relocate" class="small-btn">🎯 重新定位</button>
+        <button id="btn-city" class="small-btn">🏙️ 手动选城市</button>
+      </div>
+      <div id="city-panel" class="city-panel" hidden>
+        <p class="hint-text">电脑浏览器通常只有 IP 粗定位，手动选择城市最准确，选好会自动记住。</p>
+        <div class="city-search">
+          <input type="text" id="city-input" placeholder="输入城市名，如：杭州">
+          <button id="city-search-btn" class="small-btn">搜索</button>
+        </div>
+        <div id="city-results"></div>
+        <div class="quick-cities">
+          <button class="chip-btn" data-city="北京">北京</button>
+          <button class="chip-btn" data-city="上海">上海</button>
+          <button class="chip-btn" data-city="广州">广州</button>
+          <button class="chip-btn" data-city="深圳">深圳</button>
+          <button class="chip-btn" data-city="杭州">杭州</button>
+          <button class="chip-btn" data-city="成都">成都</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI 识别设置 -->
+    <div class="settings-panel">
+      <button id="settings-toggle" class="secondary-btn">⚙️ AI 识别设置</button>
+      <div id="settings-body" class="settings-body" hidden>
+        <p class="hint-text"><b>推荐：</b>部署仓库中的 cloudflare-worker.js（免费），把 Worker 地址填在第一栏，API Key 保存在服务端不会泄露。</p>
+        <label>代理地址（Worker URL）</label>
+        <input type="url" id="proxy-url" placeholder="https://your-worker.your-subdomain.workers.dev">
+        <label>模型名（可选，默认 qwen3-vl-plus）</label>
+        <input type="text" id="model-name" placeholder="qwen3-vl-plus">
+        <label>本地直连 API Key（仅自己调试用，切勿提交到公开仓库）</label>
+        <input type="password" id="direct-key" placeholder="sk-...">
+        <p id="settings-status" class="hint-text"></p>
+        <button id="settings-save" class="secondary-btn">💾 保存设置</button>
+      </div>
+    </div>
+
+  </div>
+  <script>
+// 本地中餐食物热量库（按常见份量估算）
+// 字段：name 名称 / unit 份量 / calories 热量(kcal) / protein 蛋白质(g) / carbs 碳水(g) / fat 脂肪(g)
+// alias 为搜索别名；数据为常见份量参考值，仅供估算，不替代称重。
+window.FOOD_DB = [
+  // —— 主食 ——
+  { name: '米饭', unit: '一碗(200g)', calories: 232, protein: 4.6, carbs: 51.8, fat: 0.6, emoji: '🍚', alias: ['白米饭', '大米饭'] },
+  { name: '杂粮饭', unit: '一碗', calories: 180, protein: 5, carbs: 38, fat: 1, emoji: '🍚', alias: ['粗粮饭'] },
+  { name: '糙米饭', unit: '一碗', calories: 215, protein: 5, carbs: 45, fat: 1.7, emoji: '🍚' },
+  { name: '馒头', unit: '一个(100g)', calories: 223, protein: 7, carbs: 47, fat: 1.1, emoji: '🍞', alias: ['白馒头', '馍'] },
+  { name: '花卷', unit: '一个', calories: 210, protein: 6, carbs: 43, fat: 1.5, emoji: '🍞' },
+  { name: '猪肉包子', unit: '一个', calories: 250, protein: 9, carbs: 28, fat: 11, emoji: '🥟', alias: ['肉包', '包子'] },
+  { name: '素菜包子', unit: '一个', calories: 180, protein: 6, carbs: 30, fat: 3, emoji: '🥟', alias: ['菜包', '包子'] },
+  { name: '小笼包', unit: '4个', calories: 300, protein: 13, carbs: 30, fat: 14, emoji: '🥟' },
+  { name: '清汤面', unit: '一碗', calories: 280, protein: 8.5, carbs: 57, fat: 1.2, emoji: '🍜', alias: ['面条', '挂面'] },
+  { name: '牛肉面', unit: '一碗', calories: 550, protein: 25, carbs: 72, fat: 18, emoji: '🍜' },
+  { name: '炸酱面', unit: '一碗', calories: 600, protein: 22, carbs: 78, fat: 22, emoji: '🍜' },
+  { name: '兰州拉面', unit: '一碗', calories: 520, protein: 22, carbs: 70, fat: 16, emoji: '🍜', alias: ['拉面'] },
+  { name: '热干面', unit: '一碗', calories: 560, protein: 18, carbs: 75, fat: 20, emoji: '🍜' },
+  { name: '馄饨', unit: '一碗', calories: 350, protein: 14, carbs: 40, fat: 13, emoji: '🥟', alias: ['云吞', '抄手'] },
+  { name: '水饺', unit: '10个', calories: 420, protein: 18, carbs: 50, fat: 15, emoji: '🥟', alias: ['饺子'] },
+  { name: '煎饺', unit: '6个', calories: 380, protein: 12, carbs: 40, fat: 18, emoji: '🥟', alias: ['锅贴'] },
+  { name: '油条', unit: '1根', calories: 230, protein: 4, carbs: 30, fat: 11, emoji: '🥖' },
+  { name: '烧饼', unit: '一个', calories: 280, protein: 8, carbs: 42, fat: 9, emoji: '🫓' },
+  { name: '煎饼果子', unit: '一套', calories: 480, protein: 16, carbs: 55, fat: 21, emoji: '🫓', alias: ['煎饼'] },
+  { name: '手抓饼', unit: '一个', calories: 380, protein: 9, carbs: 45, fat: 18, emoji: '🫓' },
+  { name: '白粥', unit: '一碗', calories: 110, protein: 2.5, carbs: 24, fat: 0.3, emoji: '🍚', alias: ['大米粥'] },
+  { name: '皮蛋瘦肉粥', unit: '一碗', calories: 220, protein: 11, carbs: 33, fat: 5, emoji: '🍚' },
+  { name: '小米粥', unit: '一碗', calories: 130, protein: 3.5, carbs: 26, fat: 1.5, emoji: '🍚' },
+  { name: '玉米', unit: '1根', calories: 165, protein: 5, carbs: 36, fat: 2, emoji: '🌽', alias: ['煮玉米'] },
+  { name: '红薯', unit: '1个(200g)', calories: 180, protein: 1.8, carbs: 42, fat: 0.4, emoji: '🍠', alias: ['地瓜', '烤红薯'] },
+  { name: '土豆', unit: '1个(200g)', calories: 160, protein: 4, carbs: 35, fat: 0.4, emoji: '🥔' },
+  { name: '山药', unit: '1段', calories: 110, protein: 2.8, carbs: 25, fat: 0.3, emoji: '🥔' },
+  { name: '燕麦粥', unit: '一碗', calories: 190, protein: 7, carbs: 32, fat: 4, emoji: '🥣', alias: ['燕麦'] },
+  { name: '吐司面包', unit: '2片', calories: 300, protein: 10, carbs: 52, fat: 5, emoji: '🍞', alias: ['面包', '吐司'] },
+  { name: '全麦面包', unit: '2片', calories: 240, protein: 10, carbs: 44, fat: 3.5, emoji: '🍞' },
+  { name: '三明治', unit: '一个', calories: 320, protein: 14, carbs: 38, fat: 12, emoji: '🥪' },
+  { name: '蛋炒饭', unit: '一份', calories: 550, protein: 14, carbs: 75, fat: 20, emoji: '🍚', alias: ['炒饭'] },
+  { name: '番茄鸡蛋盖饭', unit: '一份', calories: 520, protein: 18, carbs: 68, fat: 18, emoji: '🍛' },
+  { name: '咖喱饭', unit: '一份', calories: 620, protein: 16, carbs: 80, fat: 25, emoji: '🍛' },
+  { name: '寿司', unit: '8个', calories: 400, protein: 14, carbs: 68, fat: 8, emoji: '🍣' },
+  { name: '饭团', unit: '一个', calories: 220, protein: 5, carbs: 42, fat: 3, emoji: '🍙' },
+  { name: '肠粉', unit: '一份', calories: 320, protein: 10, carbs: 45, fat: 11, emoji: '🥟' },
+  { name: '米粉', unit: '一碗', calories: 380, protein: 8, carbs: 70, fat: 8, emoji: '🍜', alias: ['米线'] },
+  { name: '炒河粉', unit: '一份', calories: 600, protein: 15, carbs: 85, fat: 22, emoji: '🍜', alias: ['干炒牛河'] },
+  { name: '酸辣粉', unit: '一碗', calories: 480, protein: 6, carbs: 70, fat: 20, emoji: '🍜' },
+
+  // —— 肉蛋豆 ——
+  { name: '鸡胸肉', unit: '100g', calories: 133, protein: 24, carbs: 0, fat: 3, emoji: '🍗', alias: ['鸡胸'] },
+  { name: '鸡腿', unit: '一个', calories: 250, protein: 20, carbs: 2, fat: 18, emoji: '🍗', alias: ['鸡腿肉'] },
+  { name: '炸鸡腿', unit: '一个', calories: 320, protein: 20, carbs: 12, fat: 21, emoji: '🍗' },
+  { name: '炸鸡块', unit: '6块', calories: 300, protein: 16, carbs: 18, fat: 18, emoji: '🍗', alias: ['鸡块', '鸡米花'] },
+  { name: '鸡翅', unit: '2个', calories: 240, protein: 18, carbs: 6, fat: 16, emoji: '🍗', alias: ['烤鸡翅'] },
+  { name: '卤蛋', unit: '一个', calories: 90, protein: 7, carbs: 1, fat: 6, emoji: '🥚', alias: ['鸡蛋'] },
+  { name: '水煮蛋', unit: '一个', calories: 75, protein: 6.5, carbs: 0.6, fat: 5, emoji: '🥚', alias: ['鸡蛋', '煮鸡蛋'] },
+  { name: '煎蛋', unit: '一个', calories: 115, protein: 6.5, carbs: 0.5, fat: 9.5, emoji: '🍳', alias: ['鸡蛋', '荷包蛋'] },
+  { name: '番茄炒蛋', unit: '一份', calories: 180, protein: 10, carbs: 8, fat: 12, emoji: '🍳', alias: ['西红柿炒蛋'] },
+  { name: '红烧肉', unit: '一份', calories: 480, protein: 14, carbs: 8, fat: 42, emoji: '🥩' },
+  { name: '回锅肉', unit: '一份', calories: 520, protein: 16, carbs: 10, fat: 44, emoji: '🥓' },
+  { name: '糖醋里脊', unit: '一份', calories: 460, protein: 18, carbs: 38, fat: 25, emoji: '🍖' },
+  { name: '宫保鸡丁', unit: '一份', calories: 420, protein: 24, carbs: 18, fat: 26, emoji: '🍗' },
+  { name: '鱼香肉丝', unit: '一份', calories: 380, protein: 16, carbs: 18, fat: 26, emoji: '🥩' },
+  { name: '麻婆豆腐', unit: '一份', calories: 300, protein: 16, carbs: 12, fat: 20, emoji: '🍲' },
+  { name: '青椒肉丝', unit: '一份', calories: 340, protein: 18, carbs: 10, fat: 23, emoji: '🥩' },
+  { name: '红烧排骨', unit: '一份', calories: 520, protein: 26, carbs: 12, fat: 38, emoji: '🍖', alias: ['排骨'] },
+  { name: '可乐鸡翅', unit: '4个', calories: 480, protein: 28, carbs: 32, fat: 26, emoji: '🍗' },
+  { name: '烤鸡', unit: '半只', calories: 520, protein: 42, carbs: 2, fat: 36, emoji: '🍗' },
+  { name: '瘦牛肉', unit: '100g', calories: 125, protein: 22, carbs: 0, fat: 4, emoji: '🥩', alias: ['牛肉'] },
+  { name: '煎牛排', unit: '一份', calories: 450, protein: 32, carbs: 4, fat: 33, emoji: '🥩', alias: ['牛排'] },
+  { name: '红烧牛肉', unit: '一份', calories: 420, protein: 28, carbs: 10, fat: 28, emoji: '🍖' },
+  { name: '羊肉串', unit: '4串', calories: 400, protein: 24, carbs: 6, fat: 30, emoji: '🍢', alias: ['烧烤', '烤串'] },
+  { name: '猪里脊', unit: '100g', calories: 155, protein: 22, carbs: 0, fat: 7, emoji: '🥩' },
+  { name: '培根', unit: '2片', calories: 110, protein: 6, carbs: 0.5, fat: 9, emoji: '🥓' },
+  { name: '火腿肠', unit: '1根', calories: 120, protein: 5, carbs: 8, fat: 8, emoji: '🌭', alias: ['香肠'] },
+  { name: '午餐肉', unit: '2片', calories: 240, protein: 10, carbs: 3, fat: 20, emoji: '🥓' },
+  { name: '清蒸鱼', unit: '一份', calories: 180, protein: 26, carbs: 2, fat: 7, emoji: '🐟', alias: ['蒸鱼'] },
+  { name: '水煮鱼', unit: '一份', calories: 580, protein: 32, carbs: 10, fat: 45, emoji: '🐟' },
+  { name: '酸菜鱼', unit: '一份', calories: 520, protein: 30, carbs: 12, fat: 36, emoji: '🐟' },
+  { name: '白灼虾', unit: '10只', calories: 140, protein: 26, carbs: 1, fat: 3, emoji: '🦐', alias: ['虾'] },
+  { name: '油焖大虾', unit: '一份', calories: 320, protein: 24, carbs: 8, fat: 20, emoji: '🦐' },
+  { name: '螃蟹', unit: '1只', calories: 110, protein: 20, carbs: 1, fat: 3, emoji: '🦀', alias: ['大闸蟹'] },
+  { name: '豆腐', unit: '一块', calories: 120, protein: 12, carbs: 4, fat: 7, emoji: '🧈', alias: ['北豆腐', '南豆腐'] },
+  { name: '豆浆', unit: '一杯', calories: 90, protein: 7, carbs: 8, fat: 3.5, emoji: '🥛' },
+  { name: '豆干', unit: '2片', calories: 140, protein: 14, carbs: 4, fat: 8, emoji: '🧈', alias: ['香干'] },
+  { name: '腐竹', unit: '一份', calories: 320, protein: 28, carbs: 12, fat: 16, emoji: '🧈' },
+
+  // —— 蔬菜水果 ——
+  { name: '清炒青菜', unit: '一份', calories: 120, protein: 4, carbs: 8, fat: 8, emoji: '🥬', alias: ['炒青菜', '青菜', '素菜'] },
+  { name: '蒜蓉西兰花', unit: '一份', calories: 130, protein: 6, carbs: 10, fat: 7, emoji: '🥦', alias: ['西兰花'] },
+  { name: '干煸四季豆', unit: '一份', calories: 220, protein: 6, carbs: 14, fat: 15, emoji: '🫘', alias: ['四季豆'] },
+  { name: '地三鲜', unit: '一份', calories: 350, protein: 5, carbs: 30, fat: 23, emoji: '🍆' },
+  { name: '酸辣土豆丝', unit: '一份', calories: 210, protein: 3, carbs: 26, fat: 10, emoji: '🥔', alias: ['土豆丝'] },
+  { name: '凉拌黄瓜', unit: '一份', calories: 60, protein: 2, carbs: 5, fat: 3, emoji: '🥒', alias: ['拍黄瓜', '黄瓜'] },
+  { name: '番茄', unit: '1个', calories: 30, protein: 1.5, carbs: 6, fat: 0.3, emoji: '🍅', alias: ['西红柿'] },
+  { name: '黄瓜', unit: '1根', calories: 30, protein: 1, carbs: 6, fat: 0.2, emoji: '🥒' },
+  { name: '生菜', unit: '100g', calories: 15, protein: 1.4, carbs: 2.9, fat: 0.2, emoji: '🥬' },
+  { name: '西兰花', unit: '100g', calories: 34, protein: 2.8, carbs: 7, fat: 0.4, emoji: '🥦' },
+  { name: '炒时蔬', unit: '一份', calories: 140, protein: 4, carbs: 10, fat: 9, emoji: '🥬' },
+  { name: '蔬菜沙拉', unit: '一份', calories: 150, protein: 5, carbs: 12, fat: 9, emoji: '🥗', alias: ['沙拉'] },
+  { name: '水果沙拉', unit: '一份', calories: 180, protein: 2, carbs: 38, fat: 2, emoji: '🥗' },
+  { name: '苹果', unit: '1个', calories: 95, protein: 0.5, carbs: 25, fat: 0.3, emoji: '🍎' },
+  { name: '香蕉', unit: '1根', calories: 105, protein: 1.3, carbs: 27, fat: 0.4, emoji: '🍌' },
+  { name: '橘子', unit: '1个', calories: 45, protein: 0.9, carbs: 11, fat: 0.2, emoji: '🍊', alias: ['桔子'] },
+  { name: '橙子', unit: '1个', calories: 70, protein: 1.4, carbs: 18, fat: 0.2, emoji: '🍊' },
+  { name: '葡萄', unit: '10颗', calories: 60, protein: 0.6, carbs: 15, fat: 0.2, emoji: '🍇' },
+  { name: '西瓜', unit: '一块', calories: 80, protein: 0.6, carbs: 20, fat: 0.2, emoji: '🍉' },
+  { name: '草莓', unit: '10颗', calories: 45, protein: 1, carbs: 11, fat: 0.4, emoji: '🍓' },
+  { name: '猕猴桃', unit: '1个', calories: 60, protein: 1.1, carbs: 14, fat: 0.5, emoji: '🥝', alias: ['奇异果'] },
+  { name: '蓝莓', unit: '一盒', calories: 85, protein: 1, carbs: 21, fat: 0.5, emoji: '🫐' },
+  { name: '梨', unit: '1个', calories: 100, protein: 0.5, carbs: 27, fat: 0.3, emoji: '🍐' },
+  { name: '桃子', unit: '1个', calories: 60, protein: 1.3, carbs: 14, fat: 0.4, emoji: '🍑', alias: ['桃'] },
+  { name: '芒果', unit: '1个', calories: 135, protein: 1.8, carbs: 34, fat: 0.6, emoji: '🥭' },
+
+  // —— 饮品零食 ——
+  { name: '珍珠奶茶', unit: '一杯(500ml)', calories: 450, protein: 6, carbs: 75, fat: 15, emoji: '🧋', alias: ['奶茶', '波霸奶茶'] },
+  { name: '三分糖奶茶', unit: '一杯(500ml)', calories: 300, protein: 5, carbs: 45, fat: 10, emoji: '🧋', alias: ['奶茶'] },
+  { name: '无糖奶茶', unit: '一杯(500ml)', calories: 150, protein: 3, carbs: 18, fat: 7, emoji: '🧋', alias: ['奶茶'] },
+  { name: '美式咖啡', unit: '一杯', calories: 10, protein: 0.5, carbs: 1, fat: 0, emoji: '☕', alias: ['咖啡', '美式'] },
+  { name: '拿铁', unit: '一杯', calories: 190, protein: 9, carbs: 18, fat: 9, emoji: '☕', alias: ['咖啡'] },
+  { name: '可乐', unit: '一罐(330ml)', calories: 140, protein: 0, carbs: 35, fat: 0, emoji: '🥤', alias: ['汽水'] },
+  { name: '无糖可乐', unit: '一罐(330ml)', calories: 0, protein: 0, carbs: 0, fat: 0, emoji: '🥤', alias: ['零度可乐'] },
+  { name: '果汁', unit: '一杯', calories: 180, protein: 1, carbs: 44, fat: 0, emoji: '🧃', alias: ['橙汁'] },
+  { name: '酸奶', unit: '一杯(200g)', calories: 150, protein: 8, carbs: 18, fat: 5, emoji: '🥛' },
+  { name: '牛奶', unit: '一杯(250ml)', calories: 150, protein: 8, carbs: 12, fat: 8, emoji: '🥛' },
+  { name: '豆奶', unit: '一杯(250ml)', calories: 120, protein: 5, carbs: 16, fat: 4, emoji: '🥛' },
+  { name: '坚果', unit: '一小把(30g)', calories: 170, protein: 5, carbs: 7, fat: 14, emoji: '🥜', alias: ['每日坚果'] },
+  { name: '薯片', unit: '一包(100g)', calories: 540, protein: 7, carbs: 53, fat: 30, emoji: '🍟' },
+  { name: '巧克力', unit: '一块(50g)', calories: 250, protein: 3, carbs: 28, fat: 15, emoji: '🍫' },
+  { name: '蛋糕', unit: '一块', calories: 350, protein: 6, carbs: 45, fat: 17, emoji: '🍰' },
+  { name: '甜甜圈', unit: '一个', calories: 280, protein: 4, carbs: 32, fat: 15, emoji: '🍩' },
+  { name: '饼干', unit: '3片', calories: 150, protein: 2, carbs: 20, fat: 7, emoji: '🍪' },
+  { name: '冰淇淋', unit: '一支', calories: 200, protein: 4, carbs: 25, fat: 10, emoji: '🍦' },
+  { name: '爆米花', unit: '一桶', calories: 450, protein: 5, carbs: 60, fat: 22, emoji: '🍿' },
+  { name: '泡面', unit: '一桶', calories: 470, protein: 10, carbs: 60, fat: 21, emoji: '🍜', alias: ['方便面'] },
+  { name: '蛋挞', unit: '一个', calories: 200, protein: 3, carbs: 20, fat: 12, emoji: '🥧' },
+  { name: '月饼', unit: '一块', calories: 420, protein: 8, carbs: 60, fat: 16, emoji: '🥮' },
+  { name: '粽子', unit: '一个', calories: 320, protein: 8, carbs: 45, fat: 12, emoji: '🍙' },
+  { name: '能量棒', unit: '一根', calories: 200, protein: 10, carbs: 22, fat: 8, emoji: '🍫' },
+  { name: '啤酒', unit: '一罐(330ml)', calories: 150, protein: 1, carbs: 13, fat: 0, emoji: '🍺' },
+  { name: '红酒', unit: '一杯', calories: 125, protein: 0, carbs: 4, fat: 0, emoji: '🍷' },
+
+  // —— 外卖 / 餐厅 ——
+  { name: '麻辣烫', unit: '一份', calories: 550, protein: 22, carbs: 60, fat: 26, emoji: '🍲' },
+  { name: '麻辣香锅', unit: '一份', calories: 780, protein: 30, carbs: 45, fat: 50, emoji: '🍲', alias: ['香锅'] },
+  { name: '冒菜', unit: '一份', calories: 520, protein: 20, carbs: 45, fat: 28, emoji: '🍲' },
+  { name: '黄焖鸡米饭', unit: '一份', calories: 680, protein: 32, carbs: 75, fat: 26, emoji: '🍛', alias: ['黄焖鸡'] },
+  { name: '沙县拌面', unit: '一份', calories: 480, protein: 14, carbs: 60, fat: 20, emoji: '🍜', alias: ['拌面'] },
+  { name: '煲仔饭', unit: '一份', calories: 700, protein: 25, carbs: 85, fat: 28, emoji: '🍚' },
+  { name: '炒面', unit: '一份', calories: 600, protein: 16, carbs: 78, fat: 26, emoji: '🍜' },
+  { name: '烧腊饭', unit: '一份', calories: 720, protein: 32, carbs: 80, fat: 30, emoji: '🍚', alias: ['叉烧饭', '烧鹅饭'] },
+  { name: '鸡肉卷', unit: '一个', calories: 380, protein: 18, carbs: 40, fat: 17, emoji: '🌯' },
+  { name: '汉堡', unit: '一个', calories: 450, protein: 18, carbs: 45, fat: 22, emoji: '🍔' },
+  { name: '薯条', unit: '中份', calories: 320, protein: 4, carbs: 42, fat: 15, emoji: '🍟' },
+  { name: '披萨', unit: '一块', calories: 280, protein: 12, carbs: 30, fat: 12, emoji: '🍕', alias: ['比萨'] },
+  { name: '炸鸡翅', unit: '4个', calories: 480, protein: 26, carbs: 16, fat: 34, emoji: '🍗' },
+  { name: '便当', unit: '一份', calories: 620, protein: 24, carbs: 78, fat: 22, emoji: '🍱', alias: ['盒饭'] },
+  { name: '火锅', unit: '一餐', calories: 1100, protein: 45, carbs: 50, fat: 70, emoji: '🍲' },
+  { name: '烤肉', unit: '一餐', calories: 800, protein: 55, carbs: 20, fat: 55, emoji: '🍖', alias: ['自助烤肉'] },
+  { name: '鸭脖', unit: '3段', calories: 240, protein: 18, carbs: 4, fat: 17, emoji: '🍗', alias: ['卤味'] },
+  { name: '卤味拼盘', unit: '一份', calories: 350, protein: 20, carbs: 8, fat: 26, emoji: '🍖', alias: ['卤味'] },
+  { name: '烤红薯', unit: '1个', calories: 220, protein: 2, carbs: 50, fat: 0.5, emoji: '🍠', alias: ['红薯'] },
+  { name: '辣条', unit: '一包', calories: 300, protein: 6, carbs: 35, fat: 15, emoji: '🌶️' },
+  { name: '瓜子', unit: '一小把', calories: 120, protein: 5, carbs: 5, fat: 10, emoji: '🌻' },
+  { name: '榨菜', unit: '一包', calories: 30, protein: 1, carbs: 3, fat: 1, emoji: '🥬' },
+
+  // —— 调味 / 油 ——
+  { name: '食用油', unit: '一勺(10g)', calories: 120, protein: 0, carbs: 0, fat: 13.6, emoji: '🛢️', alias: ['花生油', '菜籽油', '油'] },
+  { name: '花生酱', unit: '一勺', calories: 95, protein: 4, carbs: 3, fat: 8, emoji: '🥜' },
+  { name: '沙拉酱', unit: '一勺', calories: 80, protein: 0.5, carbs: 3, fat: 7, emoji: '🥗' },
+  { name: '番茄酱', unit: '一勺', calories: 15, protein: 0.2, carbs: 4, fat: 0, emoji: '🍅' }
+];
+
+  </script>
+  <script>
+// ===================== 基础状态 =====================
+const petState = { hunger: 70, mood: 80, energy: 60, mode: 'idle', lastDecay: Date.now() };
+let dietRecords = [];
+let draftItems = [];   // 待确认清单：识别/食物库/手动录入的条目，可编辑后再记账
+let draftNote = '';
+
+const petEl = document.getElementById('pet');
+const bubbleEl = document.getElementById('pet-bubble');
+const hungerBar = document.getElementById('hunger-bar');
+const moodBar = document.getElementById('mood-bar');
+const energyBar = document.getElementById('energy-bar');
+
+const foodImageInput = document.getElementById('food-image-input');
+const analyzeFoodBtn = document.getElementById('analyze-food-btn');
+const foodPreview = document.getElementById('food-preview');
+const foodResult = document.getElementById('food-result');
+const recognitionCard = document.getElementById('recognition-card');
+const totalCalorieChip = document.getElementById('total-calorie-chip');
+const foodItemsList = document.getElementById('food-items-list');
+const recognitionNote = document.getElementById('recognition-note');
+const dietList = document.getElementById('diet-list');
+const dietTotal = document.getElementById('diet-total');
+
+let selectedFoodImage = null;
+
+// ===================== 本地存储 =====================
+function loadState() {
+  const savedPet = localStorage.getItem('petState');
+  if (savedPet) Object.assign(petState, JSON.parse(savedPet));
+
+  const savedDiet = localStorage.getItem('dietRecords');
+  if (savedDiet) {
+    const data = JSON.parse(savedDiet);
+    const today = new Date().toDateString();
+    dietRecords = data.filter(r => r.date === today).map(r => Object.assign({}, r, normalizeItem(r)));
+  }
+  renderDiet();
+  updateUI();
+}
+
+function saveState() {
+  petState.lastDecay = Date.now();
+  localStorage.setItem('petState', JSON.stringify(petState));
+  localStorage.setItem('dietRecords', JSON.stringify(dietRecords));
+}
+
+function updateUI() {
+  hungerBar.value = petState.hunger;
+  moodBar.value = petState.mood;
+  energyBar.value = petState.energy;
+  petEl.className = 'pet ' + petState.mode;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function fetchWithTimeout(url, options, ms) {
+  return Promise.race([
+    fetch(url, options),
+    new Promise((_, reject) => setTimeout(() => reject(new Error('请求超时')), ms))
+  ]);
+}
+
+// ===================== 食物识别 =====================
+// 本地规则库：用作 AI 未配置/识别失败时的降级兜底，以及为识别结果匹配 emoji
+const foodRules = [
+  { name: '轻食沙拉', keywords: ['沙拉', '轻食', 'salad'], calories: 150, emoji: '🥗' },
+  { name: '鸡胸肉', keywords: ['鸡胸', 'chicken'], calories: 165, emoji: '🍗' },
+  { name: '杂粮饭', keywords: ['杂粮', '糙米'], calories: 180, emoji: '🍚' },
+  { name: '米饭', keywords: ['米饭', '饭', 'rice'], calories: 200, emoji: '🍚' },
+  { name: '面条', keywords: ['面', '粉', 'noodle'], calories: 280, emoji: '🍜' },
+  { name: '汉堡', keywords: ['汉堡', 'burger'], calories: 450, emoji: '🍔' },
+  { name: '披萨', keywords: ['披萨', 'pizza'], calories: 500, emoji: '🍕' },
+  { name: '蛋糕', keywords: ['蛋糕', 'cake', '甜点'], calories: 350, emoji: '🍰' },
+  { name: '水果', keywords: ['苹果', '香蕉', '水果', 'apple'], calories: 90, emoji: '🍎' },
+  { name: '蔬菜', keywords: ['菜', '蔬菜'], calories: 120, emoji: '🥬' },
+  { name: '肉类', keywords: ['鸡', '鸭', '牛', '猪', '肉', 'steak'], calories: 380, emoji: '🍖' },
+  { name: '奶茶', keywords: ['奶茶', '饮料', 'tea'], calories: 300, emoji: '🧋' }
+];
+
+// AI 识别未配置/失败时的文件名降级估算
+function estimateFood(fileName) {
+  const lower = fileName.toLowerCase();
+  for (const food of foodRules) {
+    if (food.keywords.some(k => lower.includes(k))) return food;
+  }
+  return { name: '未知食物', calories: 220, emoji: '🍽️' };
+}
+
+// 为识别出的食物名匹配一个 emoji（复用本地规则库，再查食物库）
+function emojiFor(name) {
+  const lower = String(name).toLowerCase();
+  for (const food of foodRules) {
+    if (food.keywords.some(k => lower.includes(k))) return food.emoji;
+  }
+  if (typeof window !== 'undefined' && Array.isArray(window.FOOD_DB)) {
+    const hit = window.FOOD_DB.find(f => f.name === name);
+    if (hit && hit.emoji) return hit.emoji;
+  }
+  return '🍽️';
+}
+
+// ===================== AI 视觉识别 =====================
+const CFG_KEY = 'petAiConfig';
+const DEFAULT_BASE_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1';
+const DEFAULT_MODEL = 'qwen3-vl-plus';
+
+const SYSTEM_PROMPT = '你是专业的中式餐饮图像识别与热量估算助手。根据照片尽可能准确地识别食物并估算热量，输出严格 JSON。';
+const USER_PROMPT = `请仔细观察这张食物照片，逐项识别所有可见食物并估算热量。
+
+硬性要求：
+1. 必须根据画面给出具体、最可能的食物名称（如"番茄炒蛋""牛肉面""珍珠奶茶""炸鸡腿"），禁止以"未知食物""无法识别""请提供更多信息"敷衍作答。即使画面模糊、角度不佳或只看到局部，也要给出最合理的判断，并在 note 中说明把握较低的原因。
+2. 估算份量并给出该项热量（kcal）。参考常见中式份量：一碗米饭(约200g)≈230kcal；一个馒头≈220kcal；一份炒青菜≈120kcal；一份番茄炒蛋≈180kcal；一杯全糖珍珠奶茶(500ml)≈450kcal；一个汉堡≈450kcal；一份炸鸡(2块)≈500kcal；一个苹果≈95kcal；一碗牛肉面≈550kcal。
+3. 若一盘/一桌含多种食物，请拆分为多个条目分别列出，totalCalories 为各项之和。
+4. 每项同时估算 protein（蛋白质）、carbs（碳水）、fat（脂肪），单位为克，保留一位小数；三项能量之和（蛋白4kcal/g、碳水4kcal/g、脂肪9kcal/g）应大致等于该项热量。
+5. 只输出严格 JSON，不要 Markdown 代码块、不要任何解释文字，格式如下：
+{"items":[{"name":"食物名","portion":"估计份量","calories":数字,"protein":数字,"carbs":数字,"fat":数字,"confidence":0到1的小数}],"totalCalories":数字,"note":"简短说明估算依据或不确定性"}`;
+
+function readConfig() {
+  try { return JSON.parse(localStorage.getItem(CFG_KEY)) || {}; } catch (e) { return {}; }
+}
+function writeConfig(cfg) {
+  try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+}
+
+// 图片压缩：长边 1024、JPEG 0.82，减小上行体积、加快识别
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('读取图片失败'));
+    reader.onload = e => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('图片解析失败'));
+      img.onload = () => {
+        const maxSide = 1024;
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          const scale = maxSide / Math.max(w, h);
+          w = Math.round(w * scale);
+          h = Math.round(h * scale);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// 调用视觉大模型：优先走 Cloudflare Worker 代理（Key 不暴露），其次本地直连（仅调试）
+async function recognizeFood(dataUrl) {
+  const cfg = readConfig();
+  const proxyUrl = (cfg.proxyUrl || '').trim().replace(/\/+$/, '');
+
+  if (proxyUrl) {
+    const res = await fetchWithTimeout(proxyUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: dataUrl })
+    }, 45000);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || ('识别服务返回错误 ' + res.status));
+    if (!data.content) throw new Error('识别服务未返回内容');
+    return data.content;
+  }
+
+  const apiKey = (cfg.apiKey || '').trim();
+  if (apiKey) {
+    const baseUrl = (cfg.baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, '');
+    const model = (cfg.model || DEFAULT_MODEL).trim();
+    const res = await fetchWithTimeout(baseUrl + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: model,
+        temperature: 0.1,
+        max_tokens: 800,
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: [
+            { type: 'image_url', image_url: { url: dataUrl } },
+            { type: 'text', text: USER_PROMPT }
+          ]}
+        ]
+      })
+    }, 45000);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error((data.error && data.error.message) || ('模型返回错误 ' + res.status));
+    const msg = data.choices && data.choices[0] && data.choices[0].message;
+    const content = msg && (typeof msg.content === 'string' ? msg.content : (msg.content && msg.content[0] && msg.content[0].text));
+    if (!content) throw new Error('模型未返回识别内容');
+    return content;
+  }
+
+  throw new Error('AI_NOT_CONFIGURED');
+}
+
+// 解析模型输出：兼容代码块包裹、拒绝敷衍的「未知食物」
+function parseFoodJson(raw) {
+  let text = String(raw || '').trim();
+  text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start < 0 || end <= start) throw new Error('识别结果格式异常，请重试');
+
+  let obj;
+  try { obj = JSON.parse(text.slice(start, end + 1)); } catch (e) { throw new Error('识别结果解析失败，请重试'); }
+
+  let items = Array.isArray(obj.items) ? obj.items : [];
+  items = items.filter(it => it && it.name && Number.isFinite(Number(it.calories)))
+    .map(it => {
+      const cal = Math.max(0, Math.round(Number(it.calories)));
+      let p = Math.max(0, Number(it.protein) || 0);
+      let c = Math.max(0, Number(it.carbs) || 0);
+      let f = Math.max(0, Number(it.fat) || 0);
+      // 模型没给营养数据时，按 20% 蛋白 / 50% 碳水 / 30% 脂肪 估算
+      if (cal > 0 && p + c + f === 0) {
+        p = cal * 0.2 / 4; c = cal * 0.5 / 4; f = cal * 0.3 / 9;
+      }
+      return {
+        name: String(it.name).trim(),
+        portion: String(it.portion || '').trim(),
+        calories: cal,
+        protein: Math.round(p * 10) / 10,
+        carbs: Math.round(c * 10) / 10,
+        fat: Math.round(f * 10) / 10,
+        confidence: Number(it.confidence) || 0
+      };
+    });
+
+  if (items.length === 1 && /未知食物|无法识别|不确定是什么|unknown/i.test(items[0].name)) {
+    throw new Error('这次识别把握太低，请换张更清晰的照片重试，或手动录入');
+  }
+  if (items.length === 0 && Number.isFinite(Number(obj.totalCalories)) && Number(obj.totalCalories) > 0) {
+    items = [{ name: '图片中的食物', portion: '', calories: Math.round(Number(obj.totalCalories)), confidence: 0.5 }];
+  }
+  if (items.length === 0) throw new Error('没有识别出具体食物，请换张照片重试或手动录入');
+
+  return {
+    items,
+    totalCalories: items.reduce((s, it) => s + it.calories, 0),
+    note: String(obj.note || '')
+  };
+}
+
+// ===================== 图片上传 =====================
+foodImageInput.addEventListener('change', () => {
+  const file = foodImageInput.files[0];
+  if (!file) return;
+  selectedFoodImage = file;
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    foodPreview.src = e.target.result;
+    foodPreview.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+
+  foodResult.textContent = '图片已上传，点击按钮让 AI 识别并让小狐狸一起吃。';
+  recognitionCard.hidden = true;
+});
+
+// ===================== 本地食物库 / 营养辅助 =====================
+const FOOD_LIB = (typeof window !== 'undefined' && Array.isArray(window.FOOD_DB)) ? window.FOOD_DB : [];
+
+// 按 20% 蛋白 / 50% 碳水 / 30% 脂肪 估算营养（模型没给时兜底）
+function defaultMacros(cal) {
+  cal = Math.max(0, Number(cal) || 0);
+  return {
+    protein: Math.round(cal * 0.2 / 4 * 10) / 10,
+    carbs: Math.round(cal * 0.5 / 4 * 10) / 10,
+    fat: Math.round(cal * 0.3 / 9 * 10) / 10
+  };
+}
+
+function findInLibrary(name) {
+  const q = String(name || '').trim();
+  if (!q) return null;
+  const exact = FOOD_LIB.find(f => f.name === q);
+  if (exact) return exact;
+  return FOOD_LIB.find(f => (f.alias || []).includes(q)) || null;
+}
+
+function normalizeItem(it) {
+  const cal = Math.max(0, Math.round(Number(it.calories) || 0));
+  const hasMacros = [it.protein, it.carbs, it.fat].some(v => Number(v) > 0);
+  const m = hasMacros ? {
+    protein: Math.max(0, Math.round(Number(it.protein || 0) * 10) / 10),
+    carbs: Math.max(0, Math.round(Number(it.carbs || 0) * 10) / 10),
+    fat: Math.max(0, Math.round(Number(it.fat || 0) * 10) / 10)
+  } : defaultMacros(cal);
+  return {
+    name: String(it.name || '').trim(),
+    portion: String(it.portion || '').trim(),
+    calories: cal,
+    protein: m.protein,
+    carbs: m.carbs,
+    fat: m.fat,
+    confidence: Number(it.confidence) || 0
+  };
+}
+
+// ===================== 渲染识别结果（可编辑的待确认清单） =====================
+function draftTotal() {
+  return draftItems.reduce((sum, it) => sum + (Number(it.calories) || 0), 0);
+}
+
+function setDraft(items, note) {
+  draftItems = (items || []).map(normalizeItem);
+  draftNote = note || '';
+  renderRecognition();
+}
+
+function addToDraft(food, note) {
+  if (!food) return;
+  draftItems.push(normalizeItem({
+    name: food.name,
+    portion: food.portion || food.unit || '',
+    calories: food.calories,
+    protein: food.protein,
+    carbs: food.carbs,
+    fat: food.fat,
+    confidence: food.confidence || 1
+  }));
+  draftNote = note || '已加入待确认清单，可修改后点「确认记账」。';
+  renderRecognition();
+  recognitionCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderRecognition() {
+  totalCalorieChip.textContent = draftTotal() + ' kcal';
+  if (!draftItems.length) {
+    foodItemsList.innerHTML = '';
+    recognitionCard.hidden = true;
+    return;
+  }
+  foodItemsList.innerHTML = draftItems.map((it, i) => `
+    <div class="food-item editing" data-i="${i}">
+      <div class="fi-main">
+        <span class="fi-emoji">${escapeHtml(emojiFor(it.name))}</span>
+        <input class="fi-name" type="text" list="food-db-list" value="${escapeHtml(it.name)}" placeholder="食物名称" aria-label="食物名称">
+        <button class="fi-del" type="button" title="移除这一项" aria-label="移除">✕</button>
+      </div>
+      <div class="fi-grid">
+        <label>份量<input class="fi-portion" type="text" value="${escapeHtml(it.portion)}" placeholder="如 一碗"></label>
+        <label>热量 kcal<input class="fi-cal" type="number" min="0" step="1" value="${it.calories}"></label>
+      </div>
+      <div class="fi-grid fi-macros">
+        <label>蛋白质 g<input class="fi-p" type="number" min="0" step="0.1" value="${it.protein}"></label>
+        <label>碳水 g<input class="fi-c" type="number" min="0" step="0.1" value="${it.carbs}"></label>
+        <label>脂肪 g<input class="fi-f" type="number" min="0" step="0.1" value="${it.fat}"></label>
+      </div>
+    </div>`).join('');
+  recognitionNote.textContent = draftNote || '可以直接修改菜名、份量、热量和营养值，确认无误后点「确认记账」。';
+  recognitionCard.hidden = false;
+}
+
+// 编辑：边改边更新数值；改热量时按比例联动营养值
+foodItemsList.addEventListener('input', e => {
+  const row = e.target.closest('.food-item');
+  if (!row) return;
+  const it = draftItems[Number(row.dataset.i)];
+  if (!it) return;
+  const cl = e.target.classList;
+
+  if (cl.contains('fi-name')) {
+    it.name = e.target.value;
+    row.querySelector('.fi-emoji').textContent = emojiFor(it.name);
+  } else if (cl.contains('fi-portion')) {
+    it.portion = e.target.value;
+  } else if (cl.contains('fi-cal')) {
+    const val = Math.max(0, Math.round(Number(e.target.value) || 0));
+    const old = it.calories;
+    if (old > 0 && val !== old) {
+      const r = val / old;
+      it.protein = Math.round(it.protein * r * 10) / 10;
+      it.carbs = Math.round(it.carbs * r * 10) / 10;
+      it.fat = Math.round(it.fat * r * 10) / 10;
+    } else if (old === 0 && val > 0) {
+      const m = defaultMacros(val);
+      it.protein = m.protein; it.carbs = m.carbs; it.fat = m.fat;
+    }
+    it.calories = val;
+    row.querySelector('.fi-p').value = it.protein;
+    row.querySelector('.fi-c').value = it.carbs;
+    row.querySelector('.fi-f').value = it.fat;
+  } else if (cl.contains('fi-p')) {
+    it.protein = Math.max(0, Number(e.target.value) || 0);
+  } else if (cl.contains('fi-c')) {
+    it.carbs = Math.max(0, Number(e.target.value) || 0);
+  } else if (cl.contains('fi-f')) {
+    it.fat = Math.max(0, Number(e.target.value) || 0);
+  }
+  totalCalorieChip.textContent = draftTotal() + ' kcal';
+});
+
+// 名称确认后：若命中本地食物库，自动带出份量/热量/营养（可继续改）
+foodItemsList.addEventListener('change', e => {
+  if (!e.target.classList.contains('fi-name')) return;
+  const row = e.target.closest('.food-item');
+  const it = draftItems[Number(row.dataset.i)];
+  if (!it) return;
+  it.name = e.target.value.trim();
+  e.target.value = it.name;
+  const lib = findInLibrary(it.name);
+  if (!lib) return;
+  it.portion = lib.unit;
+  it.calories = lib.calories;
+  it.protein = lib.protein;
+  it.carbs = lib.carbs;
+  it.fat = lib.fat;
+  row.querySelector('.fi-emoji').textContent = lib.emoji || emojiFor(it.name);
+  row.querySelector('.fi-portion').value = lib.unit;
+  row.querySelector('.fi-cal').value = lib.calories;
+  row.querySelector('.fi-p').value = lib.protein;
+  row.querySelector('.fi-c').value = lib.carbs;
+  row.querySelector('.fi-f').value = lib.fat;
+  totalCalorieChip.textContent = draftTotal() + ' kcal';
+});
+
+// 删除某一项
+foodItemsList.addEventListener('click', e => {
+  if (!e.target.classList.contains('fi-del')) return;
+  const row = e.target.closest('.food-item');
+  const i = Number(row && row.dataset.i);
+  if (!Number.isFinite(i)) return;
+  draftItems.splice(i, 1);
+  renderRecognition();
+});
+
+// ===================== 确认记账 =====================
+function confirmDraft() {
+  if (!draftItems.length) {
+    foodResult.textContent = '还没有可记账的食物，请先识别、从食物库选，或手动填一条。';
+    return;
+  }
+  const items = draftItems.map(it => normalizeItem(it)).filter(it => it.name);
+  if (!items.length) {
+    foodResult.textContent = '请先填写食物名称。';
+    return;
+  }
+  const total = items.reduce((s, it) => s + it.calories, 0);
+  const names = items.map(it => it.name).join('、');
+
+  addDietRecords(items);
+  saveFavorites(items);
+  petEatFeedback(total, names);
+
+  foodResult.innerHTML = '✅ 已记入今日饮食：<b>' + escapeHtml(names) + '</b>，共 <b>' + total + ' kcal</b>';
+  draftItems = [];
+  draftNote = '';
+  renderRecognition();
+  recognitionCard.hidden = true;
+
+  setTimeout(() => {
+    petState.mode = 'idle';
+    bubbleEl.textContent = '吃饱啦，继续陪你~';
+    updateUI();
+  }, 3000);
+}
+
+document.getElementById('confirm-diet-btn').addEventListener('click', confirmDraft);
+document.getElementById('clear-draft-btn').addEventListener('click', () => {
+  draftItems = [];
+  draftNote = '';
+  renderRecognition();
+  recognitionCard.hidden = true;
+  foodResult.textContent = '已清空待确认清单。';
+});
+
+function addDietRecords(items) {
+  const time = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+  const date = new Date().toDateString();
+  items.forEach(it => {
+    const m = normalizeItem(it);
+    dietRecords.push({
+      name: m.name,
+      emoji: emojiFor(m.name),
+      portion: m.portion,
+      calories: m.calories,
+      protein: m.protein,
+      carbs: m.carbs,
+      fat: m.fat,
+      time,
+      date
+    });
+  });
+  saveState();
+  renderDiet();
+}
+
+function petEatFeedback(totalCalories, names) {
+  petState.mode = 'eating';
+  petState.hunger = Math.min(100, petState.hunger + Math.min(40, Math.round(totalCalories / 25)));
+  petState.mood = totalCalories > 1200 ? Math.max(0, petState.mood - 5) : Math.min(100, petState.mood + 8);
+  petState.energy = Math.min(100, petState.energy + 5);
+  bubbleEl.textContent = totalCalories > 1200 ? '哇，吃得好丰盛，有点撑啦~' : `唔！我在吃${names}！`;
+  saveState();
+  updateUI();
+}
+
+function resetAnalyzeBtn() {
+  analyzeFoodBtn.disabled = false;
+  analyzeFoodBtn.textContent = '让宠物吃这张食物';
+}
+
+// ===================== 宠物吃食物（AI 识别 + 降级） =====================
+analyzeFoodBtn.addEventListener('click', async () => {
+  if (!selectedFoodImage) {
+    foodResult.textContent = '请先拍照或选择一张食物图片。';
+    return;
+  }
+
+  analyzeFoodBtn.disabled = true;
+  analyzeFoodBtn.textContent = '🔍 AI 正在识别食物...';
+  foodResult.textContent = '正在压缩图片并请求 AI 识别，一般 2～8 秒...';
+
+  try {
+    const dataUrl = await compressImage(selectedFoodImage);
+    const raw = await recognizeFood(dataUrl);
+    const result = parseFoodJson(raw);
+
+    setDraft(result.items, result.note ? 'AI 说明：' + result.note + '；可直接修改后再记账。' : '');
+    foodResult.textContent = '识别完成，请核对下方结果；可直接修改菜名/份量/热量，改完点「确认记账」。';
+  } catch (err) {
+    if (err && err.message === 'AI_NOT_CONFIGURED') {
+      // AI 未配置：按文件名降级估算，并明确标注
+      const food = estimateFood(selectedFoodImage.name);
+      if (food.name !== '未知食物') {
+        setDraft(
+          [{ name: food.name, portion: '按文件名估算', calories: food.calories, confidence: 0.6 }],
+          '⚠️ 尚未配置 AI 识别服务，本次按文件名关键词估算。可在「⚙️ AI 识别设置」中配置，或改用下方本地食物库。'
+        );
+        foodResult.textContent = '请核对下方的估算结果，可修改后点「确认记账」。';
+      } else {
+        foodResult.innerHTML = '⚠️ 尚未配置 AI 识别服务，且文件名中没有可匹配的食物关键词。<br>请在下方「🍚 本地食物库」搜索，或点「✍️ 手动录入食物」。';
+        document.getElementById('manual-food-panel').hidden = false;
+      }
+    } else {
+      foodResult.innerHTML = '❌ ' + escapeHtml(err.message || '识别失败') +
+        '<br>可以换张更清晰的照片重试，或在下方「🍚 本地食物库」搜索 / 手动录入。';
+      document.getElementById('manual-food-panel').hidden = false;
+    }
+  } finally {
+    resetAnalyzeBtn();
+  }
+});
+
+// ===================== 手动录入 / 本地食物库 / 我的常吃 =====================
+const FAV_KEY = 'myFavoriteFoods';
+
+function readFavorites() {
+  try {
+    const list = JSON.parse(localStorage.getItem(FAV_KEY));
+    return Array.isArray(list) ? list : [];
+  } catch (e) { return []; }
+}
+
+// 记账成功时：把（改过之后的）名称/份量/热量/营养记入「我的常吃」
+function saveFavorites(items) {
+  const favs = readFavorites();
+  items.forEach(it => {
+    const m = normalizeItem(it);
+    if (!m.name) return;
+    const hit = favs.find(f => f.name === m.name);
+    if (hit) {
+      Object.assign(hit, {
+        portion: m.portion, calories: m.calories,
+        protein: m.protein, carbs: m.carbs, fat: m.fat,
+        count: (hit.count || 1) + 1, lastUsed: Date.now()
+      });
+    } else {
+      favs.push({
+        name: m.name, portion: m.portion, calories: m.calories,
+        protein: m.protein, carbs: m.carbs, fat: m.fat,
+        count: 1, lastUsed: Date.now()
+      });
+    }
+  });
+  favs.sort((a, b) => (b.count - a.count) || (b.lastUsed - a.lastUsed));
+  try { localStorage.setItem(FAV_KEY, JSON.stringify(favs.slice(0, 20))); } catch (e) {}
+  renderFavorites();
+}
+
+function renderFavorites() {
+  const box = document.getElementById('my-foods');
+  if (!box) return;
+  const favs = readFavorites();
+  if (!favs.length) {
+    box.innerHTML = '<p class="hint-text">还没有「我的常吃」：确认记账后，改好的菜名、份量和热量会自动记到这里，下次一点即用。</p>';
+    return;
+  }
+  box.innerHTML = favs.map((f, i) =>
+    '<button type="button" class="chip-btn" data-i="' + i + '">' +
+    escapeHtml(emojiFor(f.name)) + ' ' + escapeHtml(f.name) + ' · ' + f.calories + 'kcal' +
+    (f.count > 1 ? ' ×' + f.count : '') + '</button>'
+  ).join('');
+  box.querySelectorAll('.chip-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const f = readFavorites()[Number(btn.dataset.i)];
+      if (f) addToDraft(f, '从「我的常吃」加入，可修改后点「确认记账」。');
+    });
+  });
+}
+
+// 本地食物库搜索
+function renderFoodLib(query) {
+  const box = document.getElementById('foodlib-results');
+  if (!box) return;
+  const q = String(query || '').trim();
+  if (!q) {
+    box.innerHTML = '<p class="hint-text">共 ' + FOOD_LIB.length + ' 条常见中餐（按一碗/一个/一杯等份量估算），输入名称即可搜索。</p>';
+    return;
+  }
+  const hits = FOOD_LIB.filter(f => f.name.includes(q) || (f.alias || []).some(a => a.includes(q))).slice(0, 12);
+  if (!hits.length) {
+    box.innerHTML = '<p class="hint-text">食物库里没找到「' + escapeHtml(q) + '」，可以用上面的手动填写。</p>';
+    return;
+  }
+  box.innerHTML = hits.map((f, i) =>
+    '<button type="button" class="lib-item" data-i="' + i + '">' +
+      '<span class="lib-name">' + escapeHtml(f.emoji || '🍽️') + ' ' + escapeHtml(f.name) +
+        ' <small>' + escapeHtml(f.unit) + '</small></span>' +
+      '<span class="lib-meta">' + f.calories + ' kcal · 蛋' + f.protein + ' 碳' + f.carbs + ' 脂' + f.fat + '</span>' +
+    '</button>'
+  ).join('');
+  box.querySelectorAll('.lib-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const f = hits[Number(btn.dataset.i)];
+      if (f) addToDraft(f, '已从食物库加入「' + f.name + '（' + f.unit + '）」，可修改后点「确认记账」。');
+    });
+  });
+}
+
+function recordManualFood(name, cal) {
+  name = String(name || '').trim();
+  cal = Math.round(Number(cal));
+  if (!name) { foodResult.textContent = '请填写食物名称。'; return; }
+  if (!Number.isFinite(cal) || cal < 0) { foodResult.textContent = '请填写有效的热量数值。'; return; }
+  // 名称命中食物库时，按热量比例带出营养值
+  const lib = findInLibrary(name);
+  const item = { name, portion: lib ? lib.unit : '手动录入', calories: cal, confidence: 1 };
+  if (lib && lib.calories > 0) {
+    const r = cal / lib.calories;
+    item.protein = Math.round(lib.protein * r * 10) / 10;
+    item.carbs = Math.round(lib.carbs * r * 10) / 10;
+    item.fat = Math.round(lib.fat * r * 10) / 10;
+  }
+  addToDraft(item, '手动加入，可修改后点「确认记账」。');
+}
+
+document.getElementById('manual-food-toggle').addEventListener('click', () => {
+  const panel = document.getElementById('manual-food-panel');
+  panel.hidden = !panel.hidden;
+  if (!panel.hidden) {
+    renderFoodLib(document.getElementById('foodlib-search').value);
+    renderFavorites();
+  }
+});
+
+const foodlibSearch = document.getElementById('foodlib-search');
+foodlibSearch.addEventListener('input', () => renderFoodLib(foodlibSearch.value));
+
+document.getElementById('manual-add-btn').addEventListener('click', () => {
+  recordManualFood(
+    document.getElementById('manual-name').value,
+    document.getElementById('manual-cal').value
+  );
+  document.getElementById('manual-name').value = '';
+  document.getElementById('manual-cal').value = '';
+});
+
+// ===================== 渲染今日饮食 + 营养三维进度环 =====================
+// 目标热量：用减脂计算器算出的值；没算过按 2000 kcal 参考
+function getMacroTargets() {
+  const targetCal = Number(localStorage.getItem('fatTarget')) || 2000;
+  return {
+    calories: targetCal,
+    protein: Math.round(targetCal * 0.20 / 4),
+    carbs: Math.round(targetCal * 0.50 / 4),
+    fat: Math.round(targetCal * 0.30 / 9)
+  };
+}
+
+function ringSvg(value, target, cls) {
+  const r = 18;
+  const c = 2 * Math.PI * r;
+  const pct = target > 0 ? Math.max(0, Math.min(1, value / target)) : 0;
+  return '<svg viewBox="0 0 44 44" aria-hidden="true">' +
+    '<circle class="ring-bg" cx="22" cy="22" r="' + r + '"/>' +
+    '<circle class="ring-fg ' + cls + '" cx="22" cy="22" r="' + r + '" stroke-dasharray="' +
+    (c * pct).toFixed(1) + ' ' + c.toFixed(1) + '"/></svg>';
+}
+
+function renderMacroRings(totals) {
+  const box = document.getElementById('macro-rings');
+  if (!box) return;
+  const t = getMacroTargets();
+  const cols = [
+    { key: 'protein', label: '蛋白质', cls: 'p' },
+    { key: 'carbs', label: '碳水', cls: 'c' },
+    { key: 'fat', label: '脂肪', cls: 'f' }
+  ];
+  box.innerHTML = cols.map(col => {
+    const v = Math.round(totals[col.key] || 0);
+    return '<div class="macro-ring" title="' + col.label + ' ' + v + ' / ' + t[col.key] + ' g">' +
+      '<div class="ring-wrap">' + ringSvg(v, t[col.key], col.cls) + '<b>' + v + '<small>g</small></b></div>' +
+      '<span class="ring-label">' + col.label + '</span>' +
+      '<span class="ring-num">目标 ' + t[col.key] + 'g</span>' +
+      '</div>';
+  }).join('') +
+    '<p class="rings-tip">目标按 ' + t.calories + ' kcal（蛋白20% / 碳水50% / 脂肪30%）折算' +
+    (localStorage.getItem('fatTarget') ? '' : '，用下方计算器算完会更准') + '</p>';
+}
+
+function renderDiet() {
+  const totals = dietRecords.reduce((acc, r) => {
+    const m = normalizeItem(r);
+    acc.calories += m.calories;
+    acc.protein += m.protein;
+    acc.carbs += m.carbs;
+    acc.fat += m.fat;
+    return acc;
+  }, { calories: 0, protein: 0, carbs: 0, fat: 0 });
+
+  renderMacroRings(totals);
+
+  if (dietRecords.length === 0) {
+    dietList.innerHTML = '<p class="empty-tip">今天还没有记录哦</p>';
+    dietTotal.textContent = '总计: 0 kcal';
+    return;
+  }
+
+  dietTotal.textContent = `总计: ${totals.calories} kcal`;
+  dietList.innerHTML = dietRecords.map(r => {
+    const m = normalizeItem(r);
+    return `
+    <div class="diet-item">
+      <span>${r.emoji || emojiFor(r.name)} ${escapeHtml(r.name)} <small>${r.time || ''}</small>
+        <br><small class="diet-macro">蛋白 ${m.protein}g · 碳水 ${m.carbs}g · 脂肪 ${m.fat}g</small></span>
+      <span class="cal">${m.calories} kcal</span>
+    </div>`;
+  }).join('');
+}
+
+// ===================== 热量计算器 =====================
+const toggleCalcBtn = document.getElementById('toggle-calc-btn');
+const calcBody = document.getElementById('calc-body');
+const calcBtn = document.getElementById('calc-btn');
+const calcResult = document.getElementById('calc-result');
+
+toggleCalcBtn.addEventListener('click', () => {
+  calcBody.hidden = !calcBody.hidden;
+  toggleCalcBtn.textContent = calcBody.hidden
+    ? '🧮 计算我的减脂热量目标'
+    : '收起计算器';
+});
+
+calcBtn.addEventListener('click', () => {
+  const gender = document.getElementById('calc-gender').value;
+  const age = parseFloat(document.getElementById('calc-age').value);
+  const height = parseFloat(document.getElementById('calc-height').value);
+  const weight = parseFloat(document.getElementById('calc-weight').value);
+  const activity = parseFloat(document.getElementById('calc-activity').value);
+
+  if (!age || !height || !weight || age <= 0 || height <= 0 || weight <= 0) {
+    alert('请完整且正确地填写年龄、身高和体重哦！');
+    return;
+  }
+
+  // Mifflin-St Jeor 公式
+  let bmr;
+  if (gender === 'male') {
+    bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+  } else {
+    bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+  }
+
+  const tdee = bmr * activity;
+  const target = Math.max(tdee - 400, bmr);
+
+  document.getElementById('res-bmr').textContent = Math.round(bmr);
+  document.getElementById('res-tdee').textContent = Math.round(tdee);
+  document.getElementById('res-target').textContent = Math.round(target);
+  calcResult.hidden = false;
+
+  // 保存目标，供聊天和营养进度环读取
+  localStorage.setItem('fatTarget', Math.round(target));
+  renderDiet();
+
+  bubbleEl.textContent = `每天吃 ${Math.round(target)} 大卡就能健康瘦下来~`;
+  petEl.classList.remove('happy');
+  void petEl.offsetWidth;
+  petEl.classList.add('happy');
+});
+
+// ===================== 同步按钮 =====================
+const actions = {
+  eat: () => {
+    petState.mode = 'eating';
+    petState.hunger = Math.min(100, petState.hunger + 20);
+    petState.mood = Math.min(100, petState.mood + 5);
+    bubbleEl.textContent = '哇，我也一起吃！好香~';
+  },
+  sleep: () => {
+    petState.mode = 'sleeping';
+    petState.energy = Math.min(100, petState.energy + 30);
+    bubbleEl.textContent = '晚安，蜷成一团陪你睡~';
+  },
+  study: () => {
+    petState.mode = 'idle';
+    petState.mood = Math.min(100, petState.mood + 3);
+    bubbleEl.textContent = '加油呀，我趴在这儿陪你！';
+  },
+  exercise: () => {
+    petState.mode = 'happy';
+    petState.energy = Math.max(0, petState.energy - 10);
+    petState.mood = Math.min(100, petState.mood + 10);
+    bubbleEl.textContent = '跑起来！我尾巴都摇起来了！';
+  }
+};
+
+document.querySelectorAll('.sync-panel button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    actions[btn.dataset.action]();
+    saveState();
+    updateUI();
+    setTimeout(() => {
+      petState.mode = 'idle';
+      updateUI();
+    }, 3000);
+  });
+});
+
+// ===================== 点击宠物互动 =====================
+petEl.addEventListener('click', () => {
+  petState.mood = Math.min(100, petState.mood + 2);
+  bubbleEl.textContent = '嘿嘿，被你摸到啦~';
+  saveState();
+  updateUI();
+  setTimeout(() => { bubbleEl.textContent = '我在这儿陪着你~'; }, 2000);
+});
+
+// ===================== 状态自然衰减（按真实经过时间，关闭页面也会补算） =====================
+setInterval(() => {
+  const now = Date.now();
+  const minutes = (now - (petState.lastDecay || now)) / 60000;
+  if (minutes <= 0) return;
+  petState.hunger = Math.max(0, petState.hunger - minutes * 0.1);
+  petState.mood = Math.max(0, petState.mood - minutes * 0.05);
+  petState.lastDecay = now;
+  saveState();
+  updateUI();
+}, 10000);
+
+// ===================== 聊天 + 语音陪伴 =====================
+const chatBox = document.getElementById('chat-box');
+const chatInput = document.getElementById('chat-input');
+const chatSendBtn = document.getElementById('chat-send-btn');
+const voiceInputBtn = document.getElementById('voice-input-btn');
+const voiceToggleBtn = document.getElementById('voice-toggle-btn');
+const voiceStatus = document.getElementById('voice-status');
+
+let voiceEnabled = true;
+let recognition = null;
+
+// 添加消息
+function addMessage(text, from) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + (from === 'pet' ? 'pet-msg' : 'user-msg');
+  div.innerHTML = `
+    <span class="avatar">${from === 'pet' ? '🦊' : '🙋'}</span>
+    <span class="text">${text}</span>
+  `;
+  chatBox.appendChild(div);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// 语音合成（小狐狸开口说话）
+function petSpeak(text) {
+  if (!voiceEnabled || !window.speechSynthesis) return;
+
+  const cleanText = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '');
+
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(cleanText);
+  utter.lang = 'zh-CN';
+  utter.rate = 1.05;
+  utter.pitch = 1.25;
+  utter.volume = 1;
+
+  const voices = speechSynthesis.getVoices();
+  const zhVoice = voices.find(v => v.lang.startsWith('zh') && /female|xiaoxiao|yunxi|ting/i.test(v.name))
+
+               || voices.find(v => v.lang.startsWith('zh'));
+  if (zhVoice) utter.voice = zhVoice;
+
+  speechSynthesis.speak(utter);
+}
+
+// 对话引擎
+function getReply(input) {
+  const text = input.trim().toLowerCase();
+
+  if (/^(你好|hi|hello|嗨|在吗|在不在)/.test(text)) {
+    return '你好呀！我一直在这儿等你，今天过得怎么样？';
+  }
+
+  if (/(难过|伤心|哭|烦|焦虑|压力|崩溃|不开心|emo)/.test(text)) {
+    petState.mood = Math.min(100, petState.mood + 5);
+    saveState(); updateUI();
+    return '抱抱你，别一个人扛着。想说的话都可以讲给我听，我哪儿也不去，就趴在这儿陪你。';
+  }
+
+  if (/(开心|高兴|哈哈|太好了|棒|喜欢|爱你)/.test(text)) {
+    petState.mood = Math.min(100, petState.mood + 8);
+    saveState(); updateUI();
+    return '嘿嘿，你开心我也开心！尾巴都摇起来啦~';
+  }
+
+  if (/(累|困|想睡|熬夜|睡不着)/.test(text)) {
+    return '辛苦啦，早点休息吧。你睡我也睡，明天精神满满再一起加油！';
+  }
+
+  if (/(减肥|减脂|瘦|热量|卡路里|体重|胖)/.test(text)) {
+    const total = dietRecords.reduce((s, r) => s + r.calories, 0);
+    const target = localStorage.getItem('fatTarget');
+    let reply = '减脂这件事别太急，慢慢来才稳。';
+    if (target) {
+      reply += `你今天已经吃了 ${total} 大卡，目标是 ${target} 大卡，`;
+      reply += total > target
+        ? '稍微超了一点，明天补回来就好，别有负担。'
+        : `还有 ${target - total} 大卡的额度，控制得住！`;
+    } else {
+      reply += '你可以先点上面的「计算我的减脂热量目标」，算出自己的每日额度，我再帮你盯着。';
+    }
+    return reply;
+  }
+
+  if (/(吃了|吃什么|吃了什么|今天吃|饮食|记录)/.test(text)) {
+    if (dietRecords.length === 0) {
+      return '你今天还没记录过饮食呢。拍张食物的照片发给我，我陪你一起吃，顺便帮你算算热量~';
+    }
+    const total = dietRecords.reduce((s, r) => s + r.calories, 0);
+    const names = dietRecords.map(r => r.emoji + r.name).join('、');
+    return `你今天吃了：${names}，一共 ${total} 大卡。记录得挺认真的，继续保持！`;
+  }
+
+  if (/(天气|温度|冷|热|下雨|穿什么)/.test(text)) {
+    const temp = document.getElementById('temp-text').textContent;
+    if (temp.includes('°C')) {
+      const t = parseFloat(temp);
+      if (t >= 30) return `现在 ${temp}，有点热了，记得多喝水，别中暑。`;
+      if (t <= 15) return `现在 ${temp}，有点凉，多穿一件，别着凉。`;
+      return `现在 ${temp}，温度挺舒服的，适合出去走走~`;
+    }
+    return '我还没拿到你当地的温度呢，允许一下浏览器定位我就能告诉你了。';
+  }
+
+  if (/(状态|饱食|心情|能量|你怎么样|你好吗)/.test(text)) {
+    return `我现在饱食度 ${Math.round(petState.hunger)}，心情值 ${Math.round(petState.mood)}，能量值 ${Math.round(petState.energy)}。有你在，心情一直不错~`;
+  }
+
+  if (/(加油|坚持|放弃|不想|做不到|好难)/.test(text)) {
+    petState.mood = Math.min(100, petState.mood + 6);
+    saveState(); updateUI();
+    return '别急着否定自己。你已经坚持到今天了，这本身就很了不起。我陪着你，一天一天来。';
+  }
+
+  if (/(学习|作业|考试|上班|工作|写)/.test(text)) {
+    return '专注的时候我不吵你，就安安静静趴在你旁边。需要休息了再叫我~';
+  }
+
+  if (/(运动|跑步|健身|锻炼|走路)/.test(text)) {
+    petState.energy = Math.max(0, petState.energy - 5);
+    petState.mood = Math.min(100, petState.mood + 8);
+    saveState(); updateUI();
+    return '运动完感觉是不是轻松多了？我陪你一起跑，尾巴都摇起来了！';
+  }
+
+  if (/(你是谁|你叫|名字|多大)/.test(text)) {
+    return '我是你的小狐狸，一只会陪你吃饭、睡觉、学习的电子宠物。你摸我一下我会很开心的~';
+  }
+
+  if (/(谢谢|感谢|辛苦)/.test(text)) {
+    return '不客气呀，能陪着你就是我最开心的事~';
+  }
+
+  if (/(再见|拜拜|晚安|睡了)/.test(text)) {
+    petState.mode = 'sleeping';
+    saveState(); updateUI();
+    setTimeout(() => { petState.mode = 'idle'; updateUI(); }, 5000);
+    return '晚安，做个好梦。我就在这儿，明天见~';
+  }
+
+  const fallbacks = [
+    '嗯嗯，我在听呢，你继续说~',
+    '原来是这样，我记住了。',
+    '虽然我不太懂，但我会一直陪着你。',
+    '你说的话我都认真听着呢，还有别的想说的吗？',
+    '嗯！我懂你的意思，别担心。'
+  ];
+  return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+}
+
+// 发送消息
+function sendMessage() {
+  const text = chatInput.value.trim();
+  if (!text) return;
+
+  addMessage(text, 'user');
+  chatInput.value = '';
+
+  setTimeout(() => {
+    const reply = getReply(text);
+    addMessage(reply, 'pet');
+    petSpeak(reply);
+
+    petEl.classList.remove('happy');
+    void petEl.offsetWidth;
+    petEl.classList.add('happy');
+  }, 400);
+}
+
+chatSendBtn.addEventListener('click', sendMessage);
+chatInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendMessage();
+});
+
+// 语音识别
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = 'zh-CN';
+  recognition.continuous = false;
+  recognition.interimResults = true;
+
+  recognition.onstart = () => {
+    voiceInputBtn.classList.add('listening');
+    voiceInputBtn.textContent = '🎤 正在听...';
+    voiceStatus.textContent = '请说话，我听着呢~';
+  };
+
+  recognition.onresult = e => {
+    const transcript = e.results[0][0].transcript;
+    chatInput.value = transcript;
+    voiceStatus.textContent = '识别中：' + transcript;
+    if (e.results[0].isFinal) sendMessage();
+  };
+
+  recognition.onerror = e => {
+    voiceStatus.textContent = '识别失败：' + e.error + '（请检查麦克风权限）';
+  };
+
+  recognition.onend = () => {
+    voiceInputBtn.classList.remove('listening');
+    voiceInputBtn.textContent = '🎤 语音输入';
+    setTimeout(() => { voiceStatus.textContent = ''; }, 2500);
+  };
+
+  voiceInputBtn.addEventListener('click', () => {
+    if (voiceInputBtn.classList.contains('listening')) {
+      recognition.stop();
+    } else {
+      try { recognition.start(); } catch (err) { /* 忽略重复启动 */ }
+    }
+  });
+} else {
+  voiceInputBtn.disabled = true;
+  voiceInputBtn.textContent = '🎤 浏览器不支持语音输入';
+  voiceStatus.textContent = '建议用 Chrome 或 Edge 浏览器';
+}
+
+// 语音开关
+voiceToggleBtn.addEventListener('click', () => {
+  voiceEnabled = !voiceEnabled;
+  voiceToggleBtn.textContent = voiceEnabled ? '🔊 语音：开' : '🔇 语音：关';
+  if (!voiceEnabled) speechSynthesis.cancel();
+});
+
+if (window.speechSynthesis) {
+  speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+}
+
+// ===================== 环境信息（高精度定位 + 手动选城市） =====================
+const LOC_KEY = 'petLocation';
+const locText = document.getElementById('location-text');
+const locAcc = document.getElementById('location-acc');
+const tempText = document.getElementById('temp-text');
+const cityPanel = document.getElementById('city-panel');
+const cityInput = document.getElementById('city-input');
+const cityResults = document.getElementById('city-results');
+
+const QUICK_CITIES = {
+  '北京': [39.9042, 116.4074], '上海': [31.2304, 121.4737],
+  '广州': [23.1291, 113.2644], '深圳': [22.5431, 114.0579],
+  '杭州': [30.2741, 120.1551], '成都': [30.5728, 104.0668]
+};
+
+function readSavedLocation() {
+  try {
+    const v = JSON.parse(localStorage.getItem(LOC_KEY));
+    if (v && typeof v.lat === 'number' && typeof v.lon === 'number') return v;
+  } catch (e) {}
+  return null;
+}
+function writeSavedLocation(loc) {
+  try { localStorage.setItem(LOC_KEY, JSON.stringify(loc)); } catch (e) {}
+}
+function setLocText(text, accText, warn) {
+  locText.textContent = text;
+  locAcc.textContent = accText || '';
+  locAcc.className = 'loc-acc' + (warn ? ' warn-text' : '');
+}
+function loadWeather(lat, lon) {
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`)
+    .then(res => res.json())
+    .then(data => { tempText.textContent = Math.round(data.current.temperature_2m) + '°C'; })
+    .catch(() => { tempText.textContent = '获取失败'; });
+}
+function applyLocation(loc) {
+  writeSavedLocation(loc);
+  const title = loc.name || (loc.lat.toFixed(3) + ', ' + loc.lon.toFixed(3));
+  if (loc.source === 'manual') setLocText(title, '手动选择 · 精准', false);
+  else if (loc.accuracy && loc.accuracy > 3000) setLocText(title, '定位精度较低 ±' + Math.round(loc.accuracy) + ' m，建议手动选城市', true);
+  else setLocText(title, 'GPS 精度 ±' + (loc.accuracy ? Math.round(loc.accuracy) + ' m' : '未知'), false);
+  loadWeather(loc.lat, loc.lon);
+}
+function reverseGeocode(lat, lon) {
+  const url = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=zh';
+  return fetchWithTimeout(url, {}, 6000).then(r => r.json()).then(d => {
+    const parts = [];
+    if (d.principalSubdivision && d.principalSubdivision !== d.city) parts.push(d.principalSubdivision);
+    if (d.city) parts.push(d.city);
+    else if (d.locality) parts.push(d.locality);
+    return parts.join(' ') || d.countryName || '';
+  }).catch(() => '');
+}
+
+function getEnvInfo(forceRefresh) {
+  const saved = readSavedLocation();
+  if (!forceRefresh && saved && (saved.source === 'manual' || (saved.accuracy && saved.accuracy <= 3000))) {
+    applyLocation(saved);
+    return;
+  }
+  if (!navigator.geolocation) {
+    const fb = saved || { name: '深圳（默认）', lat: 22.5431, lon: 114.0579, source: 'default' };
+    setLocText(fb.name, '浏览器不支持定位，请手动选择城市', true);
+    loadWeather(fb.lat, fb.lon);
+    return;
+  }
+  setLocText('定位中...', '高精度模式，请稍候', false);
+  navigator.geolocation.getCurrentPosition(
+    async pos => {
+      const lat = pos.coords.latitude, lon = pos.coords.longitude, acc = pos.coords.accuracy;
+      const loc = { lat, lon, accuracy: acc, source: 'gps', name: '' };
+      if (acc > 3000) setLocText('定位精度较低', '±' + Math.round(acc) + ' m，建议手动选城市', true);
+      loc.name = await reverseGeocode(lat, lon) || (lat.toFixed(3) + ', ' + lon.toFixed(3));
+      applyLocation(loc);
+    },
+    err => {
+      const reason = err.code === 1 ? '定位权限被拒绝' : err.code === 3 ? '定位超时' : '无法获取位置';
+      const fb = saved || { name: '深圳（默认）', lat: 22.5431, lon: 114.0579, source: 'default' };
+      setLocText(fb.source === 'default' ? '未定位 · ' + fb.name : fb.name, reason + '，可手动选择城市', true);
+      loadWeather(fb.lat, fb.lon);
+    },
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 }
+  );
+}
+
+document.getElementById('btn-relocate').addEventListener('click', () => {
+  cityPanel.hidden = true;
+  getEnvInfo(true);
+});
+document.getElementById('btn-city').addEventListener('click', () => {
+  cityPanel.hidden = !cityPanel.hidden;
+  if (!cityPanel.hidden) cityInput.focus();
+});
+document.getElementById('city-search-btn').addEventListener('click', searchCity);
+cityInput.addEventListener('keydown', e => { if (e.key === 'Enter') searchCity(); });
+
+function searchCity() {
+  const q = cityInput.value.trim();
+  if (!q) return;
+  cityResults.innerHTML = '<div class="city-item"><small>搜索中...</small></div>';
+  fetchWithTimeout('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=8&language=zh&format=json', {}, 8000)
+    .then(r => r.json())
+    .then(d => {
+      const list = d.results || [];
+      if (!list.length) { cityResults.innerHTML = '<div class="city-item"><small>没找到，试试更简短的城市名</small></div>'; return; }
+      cityResults.innerHTML = list.map((c, i) =>
+        '<div class="city-item" data-i="' + i + '"><span>' + escapeHtml(c.name) + '</span><small>' +
+        escapeHtml([c.admin1, c.country].filter(Boolean).join(' · ')) + '</small></div>'
+      ).join('');
+      cityResults.querySelectorAll('.city-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const c = list[Number(el.dataset.i)];
+          applyLocation({ name: c.name, lat: c.latitude, lon: c.longitude, source: 'manual' });
+          cityPanel.hidden = true;
+        });
+      });
+    })
+    .catch(() => { cityResults.innerHTML = '<div class="city-item"><small>搜索失败，请检查网络</small></div>'; });
+}
+document.querySelectorAll('.quick-cities .chip-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const name = btn.dataset.city, xy = QUICK_CITIES[name];
+    applyLocation({ name, lat: xy[0], lon: xy[1], source: 'manual' });
+    cityPanel.hidden = true;
+  });
+});
+
+// ===================== AI 识别设置面板 =====================
+const settingsBody = document.getElementById('settings-body');
+document.getElementById('settings-toggle').addEventListener('click', () => {
+  settingsBody.hidden = !settingsBody.hidden;
+  if (!settingsBody.hidden) {
+    const cfg = readConfig();
+    document.getElementById('proxy-url').value = cfg.proxyUrl || '';
+    document.getElementById('model-name').value = cfg.model || '';
+    document.getElementById('direct-key').value = cfg.apiKey || '';
+    document.getElementById('settings-status').textContent =
+      (cfg.proxyUrl ? '✅ 已配置代理地址' : cfg.apiKey ? '⚠️ 当前为本地直连模式，仅适合自己调试' : '尚未配置，识别将按文件名降级估算');
+  }
+});
+document.getElementById('settings-save').addEventListener('click', () => {
+  const cfg = {
+    proxyUrl: document.getElementById('proxy-url').value.trim(),
+    model: document.getElementById('model-name').value.trim() || DEFAULT_MODEL,
+    apiKey: document.getElementById('direct-key').value.trim(),
+    baseUrl: DEFAULT_BASE_URL
+  };
+  writeConfig(cfg);
+  document.getElementById('settings-status').textContent = cfg.proxyUrl
+    ? '✅ 已保存代理地址，现在可以拍照识别了'
+    : cfg.apiKey ? '⚠️ 已保存本地直连 Key（请勿用于公开线上页面）' : '⚠️ 还没填代理地址或 API Key';
+});
+
+// ===================== 初始化 =====================
+(function initFoodDatalist() {
+  const dl = document.getElementById('food-db-list');
+  if (!dl) return;
+  dl.innerHTML = FOOD_LIB.map(f => '<option value="' + escapeHtml(f.name) + '"></option>').join('');
+})();
+
+loadState();
+renderFoodLib('');
+renderFavorites();
+getEnvInfo(false);
+
+  </script>
+</body>
+</html>
